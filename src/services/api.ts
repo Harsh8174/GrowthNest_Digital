@@ -5624,6 +5624,57 @@ export async function retryAutomationRun(
   return { ...retried };
 }
 
+export interface DemoBookingPayload {
+  name: string;
+  businessName: string;
+  industry: string;
+  city: string;
+  mobileNumber: string;
+  email: string;
+  preferredDate: string;
+  preferredTimeSlot: string;
+  message: string;
+}
+
+export interface DemoBookingConfirmation {
+  referenceId: string;
+  submittedAt: string;
+  booking: DemoBookingPayload;
+}
+
+/**
+ * Placeholder for Spring Boot endpoint: POST /api/public/demo-requests
+ */
+export async function submitDemoBooking(
+  payload: DemoBookingPayload
+): Promise<DemoBookingConfirmation> {
+  await delay(500);
+
+  const normalizedEmail = payload.email.trim().toLowerCase();
+  if (normalizedEmail === 'error@growthnest.in') {
+    throw new ApiError(
+      'Unable to submit your demo request right now. Please try again or reach us on WhatsApp.',
+      503,
+      'DEMO_BOOKING_FAILED'
+    );
+  }
+
+  return {
+    referenceId: `DEMO-2026-${Math.floor(1000 + Math.random() * 9000)}`,
+    submittedAt: new Date().toISOString(),
+    booking: {
+      ...payload,
+      name: payload.name.trim(),
+      businessName: payload.businessName.trim(),
+      city: payload.city.trim(),
+      mobileNumber: payload.mobileNumber.replace(/\D/g, '').slice(0, 10),
+      email: normalizedEmail,
+      message: payload.message.trim(),
+    },
+  };
+}
+
+
 
 
 

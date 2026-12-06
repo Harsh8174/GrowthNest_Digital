@@ -5,8 +5,11 @@ import { AdminClientDetailPage } from '@/src/pages/AdminClientDetailPage';
 import { AdminClientsPage } from '@/src/pages/AdminClientsPage';
 import { BusinessProfileOnboardingPage } from '@/src/pages/BusinessProfileOnboardingPage';
 import { BusinessProfileSettingsPage } from '@/src/pages/BusinessProfileSettingsPage';
+import { CaseStudiesPage } from '@/src/pages/CaseStudiesPage';
+import { CaseStudyDetailPage } from '@/src/pages/CaseStudyDetailPage';
 import { ConnectSocialAccountsPage } from '@/src/pages/ConnectSocialAccountsPage';
 import { ConnectWhatsAppPage } from '@/src/pages/ConnectWhatsAppPage';
+import { ContactPage } from '@/src/pages/ContactPage';
 import { ContentCalendarPage } from '@/src/pages/ContentCalendarPage';
 import { CreatePostPage } from '@/src/pages/CreatePostPage';
 import { DashboardPage } from '@/src/pages/DashboardPage';
@@ -20,10 +23,13 @@ import { OnboardingChecklistPage } from '@/src/pages/OnboardingChecklistPage';
 import { PostDetailPage } from '@/src/pages/PostDetailPage';
 import { PostHistoryPage } from '@/src/pages/PostHistoryPage';
 import { PostingPreferencesPage } from '@/src/pages/PostingPreferencesPage';
+import { PricingPage } from '@/src/pages/PricingPage';
+import { PrivacyPolicyPage } from '@/src/pages/PrivacyPolicyPage';
 import { ResetPasswordPage } from '@/src/pages/ResetPasswordPage';
 import { SettingsPage } from '@/src/pages/SettingsPage';
 import { SignUpPage } from '@/src/pages/SignUpPage';
 import { SubscriptionPage } from '@/src/pages/SubscriptionPage';
+import { TermsOfServicePage } from '@/src/pages/TermsOfServicePage';
 
 export default function App() {
   return (
@@ -32,6 +38,17 @@ export default function App() {
         <Route path="/" element={<LandingPage />} />
         <Route path="/home" element={<LandingPage />} />
         <Route path="/landing" element={<LandingPage />} />
+        <Route path="/pricing" element={<PricingPage />} />
+        <Route path="/plans" element={<PricingPage />} />
+        <Route path="/case-studies" element={<CaseStudiesPage />} />
+        <Route path="/case-studies/:slug" element={<CaseStudyDetailPage />} />
+        <Route path="/contact" element={<ContactPage />} />
+        <Route path="/book-demo" element={<ContactPage />} />
+        <Route path="/demo" element={<ContactPage />} />
+        <Route path="/privacy" element={<PrivacyPolicyPage />} />
+        <Route path="/privacy-policy" element={<PrivacyPolicyPage />} />
+        <Route path="/terms" element={<TermsOfServicePage />} />
+        <Route path="/terms-of-service" element={<TermsOfServicePage />} />
         <Route path="/login" element={<LoginPage />} />
         <Route path="/signup" element={<SignUpPage />} />
         <Route path="/register" element={<SignUpPage />} />

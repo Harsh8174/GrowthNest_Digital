@@ -300,12 +300,12 @@ export function LandingPage() {
             >
               How it works
             </a>
-            <a
-              href="#pricing"
+            <Link
+              to="/pricing"
               className="hover:text-[#0F766E] transition-colors whitespace-nowrap shrink-0"
             >
               Pricing
-            </a>
+            </Link>
             <a
               href="#faq"
               className="hover:text-[#0F766E] transition-colors whitespace-nowrap shrink-0"
@@ -735,9 +735,18 @@ export function LandingPage() {
                   Simple INR plans built to scale with your business
                 </h2>
               </div>
-              <p className="text-xs text-slate-500">
-                All prices in INR · +18% GST · Cancel or switch anytime
-              </p>
+              <div className="flex flex-col items-start gap-1.5 sm:items-end">
+                <p className="text-xs text-slate-500">
+                  All prices in INR · +18% GST · Cancel or switch anytime
+                </p>
+                <Link
+                  to="/pricing"
+                  className="inline-flex items-center gap-1 text-xs font-semibold text-[#0F766E] hover:underline whitespace-nowrap"
+                >
+                  Compare monthly & quarterly plans
+                  <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                </Link>
+              </div>
             </div>
 
             <div className="mt-10 grid grid-cols-1 gap-6 lg:grid-cols-3">
@@ -1082,9 +1091,19 @@ export function LandingPage() {
                   </a>
                 </li>
                 <li>
-                  <a href="#pricing" className="hover:text-[#0F766E]">
+                  <Link to="/pricing" className="hover:text-[#0F766E]">
                     Pricing
-                  </a>
+                  </Link>
+                </li>
+                <li>
+                  <Link to="/case-studies" className="hover:text-[#0F766E]">
+                    Case studies
+                  </Link>
+                </li>
+                <li>
+                  <Link to="/contact" className="hover:text-[#0F766E]">
+                    Contact & book demo
+                  </Link>
                 </li>
                 <li>
                   <Link to="/login" className="hover:text-[#0F766E]">
@@ -1102,7 +1121,15 @@ export function LandingPage() {
 
           <div className="mt-10 flex flex-col gap-3 border-t border-slate-200 pt-6 text-xs text-slate-500 sm:flex-row sm:items-center sm:justify-between">
             <p>© 2026 GrowthNest Digital Private Limited. All rights reserved.</p>
-            <p>All campaign schedules & support operate in IST (Asia/Kolkata).</p>
+            <div className="flex flex-wrap items-center gap-4">
+              <Link to="/privacy" className="hover:text-[#0F766E]">
+                Privacy Policy
+              </Link>
+              <Link to="/terms" className="hover:text-[#0F766E]">
+                Terms of Service
+              </Link>
+              <span>IST (Asia/Kolkata)</span>
+            </div>
           </div>
         </div>
       </footer>

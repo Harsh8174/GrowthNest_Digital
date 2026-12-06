@@ -1,13 +1,47 @@
 import React, { useMemo, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
-import { AlertCircle, Eye, EyeOff, Loader2, X } from 'lucide-react';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { AlertCircle, CheckCircle2, Eye, EyeOff, Loader2, X } from 'lucide-react';
 import { AuthSplitLayout } from '@/src/components/AuthSplitLayout';
 import { Alert, AlertDescription } from '@/src/components/ui/alert';
 import { Button } from '@/src/components/ui/button';
 import { Checkbox } from '@/src/components/ui/checkbox';
 import { Input } from '@/src/components/ui/input';
 import { Label } from '@/src/components/ui/label';
+import { formatINR } from '@/src/lib/format';
 import { ApiError, registerAccount } from '@/src/services/api';
+
+type SignUpPlanId = 'starter' | 'professional' | 'enterprise';
+type SignUpBilling = 'monthly' | 'quarterly';
+
+const SIGNUP_PLANS: Record<
+  SignUpPlanId,
+  { name: string; monthlyPriceInr: number; setupFeeInr: number }
+> = {
+  starter: { name: 'Starter', monthlyPriceInr: 7500, setupFeeInr: 2500 },
+  professional: {
+    name: 'Professional',
+    monthlyPriceInr: 15000,
+    setupFeeInr: 5000,
+  },
+  enterprise: { name: 'Enterprise', monthlyPriceInr: 30000, setupFeeInr: 10000 },
+};
+
+function parsePlanParam(value: string | null): SignUpPlanId | null {
+  if (!value) return null;
+  const normalized = value.trim().toLowerCase();
+  if (
+    normalized === 'starter' ||
+    normalized === 'professional' ||
+    normalized === 'enterprise'
+  ) {
+    return normalized;
+  }
+  return null;
+}
+
+function parseBillingParam(value: string | null): SignUpBilling {
+  return value?.trim().toLowerCase() === 'quarterly' ? 'quarterly' : 'monthly';
+}
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const INDIAN_MOBILE_REGEX = /^[6-9]\d{9}$/;
@@ -89,6 +123,16 @@ function evaluatePasswordStrength(password: string): PasswordStrength {
 
 export function SignUpPage() {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+
+  const initialPlan = parsePlanParam(searchParams.get('plan'));
+  const initialBilling = parseBillingParam(searchParams.get('billing'));
+
+  const [selectedPlan, setSelectedPlan] = useState<SignUpPlanId | null>(
+    initialPlan
+  );
+  const [selectedBilling, setSelectedBilling] =
+    useState<SignUpBilling>(initialBilling);
 
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
@@ -225,6 +269,19 @@ export function SignUpPage() {
         password,
         acceptedTerms,
       });
+      if (selectedPlan) {
+        try {
+          window.localStorage.setItem(
+            'growthnest_selected_plan',
+            JSON.stringify({
+              plan: selectedPlan,
+              billing: selectedBilling,
+            })
+          );
+        } catch {
+          // Ignore storage unavailability
+        }
+      }
       navigate('/onboarding/business-profile', { replace: true });
     } catch (err) {
       if (err instanceof ApiError) {
@@ -258,6 +315,73 @@ export function SignUpPage() {
         <p className="mt-1.5 text-sm text-slate-600">
           Set up your portal to approve posts and track monthly results.
         </p>
+
+        {selectedPlan && (
+          <div
+            aria-label="Selected package"
+            className="mt-5 rounded-lg border border-teal-200 bg-teal-50/70 p-4"
+          >
+            <div className="flex flex-wrap items-start justify-between gap-2">
+              <div className="flex items-start gap-2.5">
+                <CheckCircle2
+                  className="mt-0.5 h-4 w-4 shrink-0 text-[#0F766E]"
+                  aria-hidden="true"
+                />
+                <div>
+                  <p className="text-xs font-semibold text-[#0F766E]">
+                    Selected plan: {SIGNUP_PLANS[selectedPlan].name} (
+                    {selectedBilling === 'quarterly' ? 'Quarterly · 10% off' : 'Monthly'})
+                  </p>
+                  <p className="mt-0.5 text-xs text-slate-700 tabular-nums">
+                    {formatINR(
+                      selectedBilling === 'quarterly'
+                        ? Math.round(SIGNUP_PLANS[selectedPlan].monthlyPriceInr * 0.9)
+                        : SIGNUP_PLANS[selectedPlan].monthlyPriceInr
+                    )}
+                    /mo + {formatINR(SIGNUP_PLANS[selectedPlan].setupFeeInr)} setup fee
+                  </p>
+                </div>
+              </div>
+
+              <Link
+                to="/pricing"
+                className="text-xs font-medium text-[#0F766E] hover:underline whitespace-nowrap shrink-0"
+              >
+                Compare plans
+              </Link>
+            </div>
+
+            <div className="mt-3 flex flex-wrap items-center gap-2">
+              <label htmlFor="signup-plan-select" className="sr-only">
+                Selected package
+              </label>
+              <select
+                id="signup-plan-select"
+                value={selectedPlan}
+                onChange={(e) => setSelectedPlan(e.target.value as SignUpPlanId)}
+                disabled={isSubmitting}
+                className="h-8 rounded-md border border-teal-200 bg-white px-2.5 text-xs font-medium text-slate-900 focus:border-[#0F766E] focus:outline-none"
+              >
+                <option value="starter">Starter — ₹7,500/mo</option>
+                <option value="professional">Professional — ₹15,000/mo</option>
+                <option value="enterprise">Enterprise — ₹30,000/mo</option>
+              </select>
+
+              <select
+                aria-label="Billing cycle"
+                value={selectedBilling}
+                onChange={(e) =>
+                  setSelectedBilling(e.target.value as SignUpBilling)
+                }
+                disabled={isSubmitting}
+                className="h-8 rounded-md border border-teal-200 bg-white px-2.5 text-xs font-medium text-slate-900 focus:border-[#0F766E] focus:outline-none"
+              >
+                <option value="monthly">Monthly billing</option>
+                <option value="quarterly">Quarterly (Save 10%)</option>
+              </select>
+            </div>
+          </div>
+        )}
 
         {serverError && (
           <Alert variant="destructive" className="mt-5" aria-live="polite">
