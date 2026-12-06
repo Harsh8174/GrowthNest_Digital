@@ -1,5 +1,7 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { AcceptInvitationPage } from '@/src/pages/AcceptInvitationPage';
+import { AdminClientDetailPage } from '@/src/pages/AdminClientDetailPage';
+import { AdminClientsPage } from '@/src/pages/AdminClientsPage';
 import { BusinessProfileOnboardingPage } from '@/src/pages/BusinessProfileOnboardingPage';
 import { BusinessProfileSettingsPage } from '@/src/pages/BusinessProfileSettingsPage';
 import { ConnectSocialAccountsPage } from '@/src/pages/ConnectSocialAccountsPage';
@@ -8,6 +10,7 @@ import { ContentCalendarPage } from '@/src/pages/ContentCalendarPage';
 import { CreatePostPage } from '@/src/pages/CreatePostPage';
 import { DashboardPage } from '@/src/pages/DashboardPage';
 import { ForgotPasswordPage } from '@/src/pages/ForgotPasswordPage';
+import { InvoicesPage } from '@/src/pages/InvoicesPage';
 import { LoginPage } from '@/src/pages/LoginPage';
 import { MediaLibraryPage } from '@/src/pages/MediaLibraryPage';
 import { MonthlyReportPage } from '@/src/pages/MonthlyReportPage';
@@ -16,7 +19,9 @@ import { PostDetailPage } from '@/src/pages/PostDetailPage';
 import { PostHistoryPage } from '@/src/pages/PostHistoryPage';
 import { PostingPreferencesPage } from '@/src/pages/PostingPreferencesPage';
 import { ResetPasswordPage } from '@/src/pages/ResetPasswordPage';
+import { SettingsPage } from '@/src/pages/SettingsPage';
 import { SignUpPage } from '@/src/pages/SignUpPage';
+import { SubscriptionPage } from '@/src/pages/SubscriptionPage';
 
 export default function App() {
   return (
@@ -70,6 +75,8 @@ export default function App() {
           path="/posting-preferences"
           element={<PostingPreferencesPage />}
         />
+        <Route path="/settings" element={<SettingsPage />} />
+        <Route path="/account/settings" element={<SettingsPage />} />
         <Route
           path="/settings/business-profile"
           element={<BusinessProfileSettingsPage />}
@@ -78,6 +85,11 @@ export default function App() {
           path="/settings/posting-preferences"
           element={<PostingPreferencesPage />}
         />
+        <Route path="/subscription" element={<SubscriptionPage />} />
+        <Route path="/settings/subscription" element={<SubscriptionPage />} />
+        <Route path="/billing" element={<SubscriptionPage />} />
+        <Route path="/invoices" element={<InvoicesPage />} />
+        <Route path="/billing/invoices" element={<InvoicesPage />} />
         <Route path="/calendar" element={<ContentCalendarPage />} />
         <Route path="/history" element={<PostHistoryPage />} />
         <Route path="/post-history" element={<PostHistoryPage />} />
@@ -90,6 +102,9 @@ export default function App() {
         <Route path="/create-post" element={<CreatePostPage />} />
         <Route path="/posts/:id" element={<PostDetailPage />} />
         <Route path="/dashboard" element={<DashboardPage />} />
+        <Route path="/admin" element={<AdminClientsPage />} />
+        <Route path="/admin/clients" element={<AdminClientsPage />} />
+        <Route path="/admin/clients/:id" element={<AdminClientDetailPage />} />
         <Route path="*" element={<Navigate to="/login" replace />} />
       </Routes>
     </BrowserRouter>

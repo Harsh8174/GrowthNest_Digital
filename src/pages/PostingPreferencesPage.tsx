@@ -302,6 +302,12 @@ export function PostingPreferencesPage() {
               >
                 Posting preferences
               </Link>
+              <Link
+                to="/subscription"
+                className="hover:text-[#0F766E] whitespace-nowrap shrink-0"
+              >
+                Subscription
+              </Link>
             </nav>
           ) : (
             <span className="hidden sm:inline text-sm text-slate-600 tabular-nums">

@@ -3872,6 +3872,1493 @@ export async function createMonthlyReportShareLink(
   };
 }
 
+export type SubscriptionPlanId = 'starter' | 'professional' | 'enterprise';
+
+export interface SubscriptionPlan {
+  id: SubscriptionPlanId;
+  name: 'Starter' | 'Professional' | 'Enterprise';
+  tierRank: number;
+  audienceLabel: string;
+  monthlyPriceInr: number;
+  includedFeatures: string[];
+  matrix: {
+    postsPerMonth: string;
+    socialChannels: string;
+    aiImageCredits: string;
+    mediaStorage: string;
+    approvalWorkflow: string;
+    monthlyReports: string;
+    whatsappBroadcasts: string;
+    supportSla: string;
+  };
+}
+
+export interface PaymentMethodOnFile {
+  brand: 'Visa' | 'Mastercard' | 'RuPay';
+  maskedNumber: string;
+  last4: string;
+  expiryMonth: string;
+  expiryYear: string;
+  cardholderName: string;
+}
+
+export interface PendingPlanChange {
+  targetPlanId: SubscriptionPlanId;
+  targetPlanName: 'Starter' | 'Professional' | 'Enterprise';
+  targetPriceInr: number;
+  effectiveDate: string; // ISO date
+  changeType: 'downgrade';
+}
+
+export interface SubscriptionDetails {
+  currentPlanId: SubscriptionPlanId;
+  nextBillingDate: string; // ISO date
+  billingCycleNote: string;
+  pendingPlanChange: PendingPlanChange | null;
+  paymentMethod: PaymentMethodOnFile;
+  plans: SubscriptionPlan[];
+}
+
+const SUBSCRIPTION_PLANS: SubscriptionPlan[] = [
+  {
+    id: 'starter',
+    name: 'Starter',
+    tierRank: 1,
+    audienceLabel: 'For early-stage businesses',
+    monthlyPriceInr: 4999,
+    includedFeatures: [
+      'Up to 12 scheduled posts per month',
+      'Facebook Page & Instagram Business connection',
+      '1 GB media library storage',
+      'Standard client approval workflow',
+      'Monthly PDF summary report',
+    ],
+    matrix: {
+      postsPerMonth: '12 posts / month',
+      socialChannels: '2 channels (FB + IG)',
+      aiImageCredits: '10 AI images / month',
+      mediaStorage: '1 GB storage',
+      approvalWorkflow: '1-step client approval',
+      monthlyReports: 'Standard PDF summary',
+      whatsappBroadcasts: 'Not included',
+      supportSla: 'Email support (48 hrs)',
+    },
+  },
+  {
+    id: 'professional',
+    name: 'Professional',
+    tierRank: 2,
+    audienceLabel: 'For scaling operations',
+    monthlyPriceInr: 11999,
+    includedFeatures: [
+      'Up to 30 scheduled posts per month',
+      'Facebook, Instagram & WhatsApp Business',
+      '5 GB media library storage',
+      '40 AI-generated campaign images / month',
+      'Multilingual captions (EN, HI, GU, MR)',
+      'Shareable monthly report links & CSV export',
+    ],
+    matrix: {
+      postsPerMonth: '30 posts / month',
+      socialChannels: '3 channels (FB + IG + WA)',
+      aiImageCredits: '40 AI images / month',
+      mediaStorage: '5 GB storage',
+      approvalWorkflow: 'Client + manager sign-off',
+      monthlyReports: 'PDF + shareable web link',
+      whatsappBroadcasts: 'Included (up to 1,000/mo)',
+      supportSla: 'Priority WhatsApp & email (12 hrs)',
+    },
+  },
+  {
+    id: 'enterprise',
+    name: 'Enterprise',
+    tierRank: 3,
+    audienceLabel: 'For multi-brand & agency teams',
+    monthlyPriceInr: 24999,
+    includedFeatures: [
+      'Unlimited scheduled posts & custom cadences',
+      'Up to 10 brand channels across FB, IG & WA',
+      '25 GB media library storage',
+      '150 AI-generated campaign images / month',
+      'Dedicated account strategist & custom SLA',
+      'Automated retry monitoring & audit logs',
+    ],
+    matrix: {
+      postsPerMonth: 'Unlimited posts',
+      socialChannels: 'Up to 10 brand channels',
+      aiImageCredits: '150 AI images / month',
+      mediaStorage: '25 GB storage',
+      approvalWorkflow: 'Multi-stage role permissions',
+      monthlyReports: 'White-label PDF + scheduled send',
+      whatsappBroadcasts: 'Included (up to 10,000/mo)',
+      supportSla: 'Dedicated account lead (4 hrs)',
+    },
+  },
+];
+
+let mockSubscriptionState: {
+  currentPlanId: SubscriptionPlanId;
+  nextBillingDate: string;
+  billingCycleNote: string;
+  pendingPlanChange: PendingPlanChange | null;
+  paymentMethod: PaymentMethodOnFile;
+} = {
+  currentPlanId: 'professional',
+  nextBillingDate: '2027-01-01T00:00:00.000Z',
+  billingCycleNote: 'Billed monthly on the 1st · GST tax invoice emailed automatically',
+  pendingPlanChange: null,
+  paymentMethod: {
+    brand: 'Visa',
+    maskedNumber: '•••• •••• •••• 4289',
+    last4: '4289',
+    expiryMonth: '09',
+    expiryYear: '2029',
+    cardholderName: 'Ananya Menon',
+  },
+};
+
+/**
+ * Placeholder for Spring Boot endpoint: GET /api/billing/subscription
+ */
+export async function fetchSubscription(options?: {
+  simulateEmpty?: boolean;
+  simulateError?: boolean;
+}): Promise<SubscriptionDetails | null> {
+  await delay(450);
+
+  if (options?.simulateError) {
+    throw new ApiError(
+      'Unable to load your subscription and billing details right now. Please try again.',
+      500,
+      'SUBSCRIPTION_LOAD_FAILED'
+    );
+  }
+
+  if (options?.simulateEmpty) {
+    return null;
+  }
+
+  return {
+    ...mockSubscriptionState,
+    plans: SUBSCRIPTION_PLANS,
+  };
+}
+
+/**
+ * Placeholder for Spring Boot endpoint: POST /api/billing/subscription/change
+ */
+export async function changeSubscriptionPlan(
+  targetPlanId: SubscriptionPlanId
+): Promise<{
+  subscription: SubscriptionDetails;
+  message: string;
+}> {
+  await delay(600);
+
+  const currentPlan = SUBSCRIPTION_PLANS.find(
+    (p) => p.id === mockSubscriptionState.currentPlanId
+  );
+  const targetPlan = SUBSCRIPTION_PLANS.find((p) => p.id === targetPlanId);
+
+  if (!currentPlan || !targetPlan) {
+    throw new ApiError('Selected plan was not found.', 404, 'PLAN_NOT_FOUND');
+  }
+
+  if (currentPlan.id === targetPlan.id) {
+    throw new ApiError(
+      'You are already subscribed to this plan.',
+      400,
+      'SAME_PLAN_SELECTED'
+    );
+  }
+
+  const isUpgrade = targetPlan.tierRank > currentPlan.tierRank;
+
+  if (isUpgrade) {
+    mockSubscriptionState = {
+      ...mockSubscriptionState,
+      currentPlanId: targetPlan.id,
+      pendingPlanChange: null,
+    };
+
+    return {
+      subscription: {
+        ...mockSubscriptionState,
+        plans: SUBSCRIPTION_PLANS,
+      },
+      message: `Upgraded to ${targetPlan.name}. Your new limits are active immediately.`,
+    };
+  }
+
+  mockSubscriptionState = {
+    ...mockSubscriptionState,
+    pendingPlanChange: {
+      targetPlanId: targetPlan.id,
+      targetPlanName: targetPlan.name,
+      targetPriceInr: targetPlan.monthlyPriceInr,
+      effectiveDate: mockSubscriptionState.nextBillingDate,
+      changeType: 'downgrade',
+    },
+  };
+
+  return {
+    subscription: {
+      ...mockSubscriptionState,
+      plans: SUBSCRIPTION_PLANS,
+    },
+    message: `Downgrade to ${targetPlan.name} scheduled for your next billing date.`,
+  };
+}
+
+/**
+ * Placeholder for Spring Boot endpoint: DELETE /api/billing/subscription/pending-change
+ */
+export async function cancelScheduledPlanChange(): Promise<SubscriptionDetails> {
+  await delay(350);
+
+  mockSubscriptionState = {
+    ...mockSubscriptionState,
+    pendingPlanChange: null,
+  };
+
+  return {
+    ...mockSubscriptionState,
+    plans: SUBSCRIPTION_PLANS,
+  };
+}
+
+export interface UpdatePaymentMethodInput {
+  cardholderName: string;
+  cardNumber: string;
+  expiryMonth: string;
+  expiryYear: string;
+}
+
+/**
+ * Placeholder for Spring Boot endpoint: PUT /api/billing/payment-method
+ */
+export async function updatePaymentMethod(
+  input: UpdatePaymentMethodInput
+): Promise<SubscriptionDetails> {
+  await delay(550);
+
+  const digits = input.cardNumber.replace(/\D/g, '');
+  if (digits.length < 12 || digits.length > 19) {
+    throw new ApiError(
+      'Please enter a valid card number.',
+      400,
+      'INVALID_CARD_NUMBER'
+    );
+  }
+
+  const last4 = digits.slice(-4);
+  const brand: PaymentMethodOnFile['brand'] = digits.startsWith('5')
+    ? 'Mastercard'
+    : digits.startsWith('6')
+      ? 'RuPay'
+      : 'Visa';
+
+  const normalizedYear =
+    input.expiryYear.length === 2
+      ? `20${input.expiryYear}`
+      : input.expiryYear;
+
+  mockSubscriptionState = {
+    ...mockSubscriptionState,
+    paymentMethod: {
+      brand,
+      maskedNumber: `•••• •••• •••• ${last4}`,
+      last4,
+      expiryMonth: input.expiryMonth.padStart(2, '0'),
+      expiryYear: normalizedYear,
+      cardholderName: input.cardholderName.trim(),
+    },
+  };
+
+  return {
+    ...mockSubscriptionState,
+    plans: SUBSCRIPTION_PLANS,
+  };
+}
+
+export type InvoiceStatus = 'Paid' | 'Pending' | 'Overdue';
+
+export interface InvoiceItem {
+  id: string;
+  invoiceNumber: string;
+  issuedAt: string; // ISO string
+  dateKey: string; // YYYY-MM-DD in Asia/Kolkata
+  dueDate: string; // ISO string
+  description: string;
+  subtotalInr: number;
+  gstAmountInr: number; // 18% GST
+  totalAmountInr: number;
+  status: InvoiceStatus;
+  paidAt?: string;
+}
+
+export interface InvoicesResponse {
+  invoices: InvoiceItem[];
+  paymentMethodSummary: string;
+}
+
+function makeInvoice(
+  id: string,
+  invoiceNumber: string,
+  issuedAt: string,
+  dateKey: string,
+  dueDate: string,
+  description: string,
+  subtotalInr: number,
+  status: InvoiceStatus,
+  paidAt?: string
+): InvoiceItem {
+  const gstAmountInr = Math.round(subtotalInr * 0.18);
+  return {
+    id,
+    invoiceNumber,
+    issuedAt,
+    dateKey,
+    dueDate,
+    description,
+    subtotalInr,
+    gstAmountInr,
+    totalAmountInr: subtotalInr + gstAmountInr,
+    status,
+    paidAt,
+  };
+}
+
+let mockInvoicesStore: InvoiceItem[] = [
+  makeInvoice(
+    'inv_08',
+    'INV-2026-1201',
+    '2026-12-01T04:30:00.000Z',
+    '2026-12-01',
+    '2026-12-10T00:00:00.000Z',
+    'Professional Plan — December 2026 Monthly Retainer',
+    11999,
+    'Pending'
+  ),
+  makeInvoice(
+    'inv_07',
+    'INV-2026-1115',
+    '2026-11-15T06:00:00.000Z',
+    '2026-11-15',
+    '2026-11-25T00:00:00.000Z',
+    'Festive Reel Production & WhatsApp Broadcast Add-on',
+    3500,
+    'Overdue'
+  ),
+  makeInvoice(
+    'inv_06',
+    'INV-2026-1101',
+    '2026-11-01T04:30:00.000Z',
+    '2026-11-01',
+    '2026-11-08T00:00:00.000Z',
+    'Professional Plan — November 2026 Monthly Retainer',
+    11999,
+    'Paid',
+    '2026-11-02T05:14:00.000Z'
+  ),
+  makeInvoice(
+    'inv_05',
+    'INV-2026-1001',
+    '2026-10-01T04:30:00.000Z',
+    '2026-10-01',
+    '2026-10-08T00:00:00.000Z',
+    'Professional Plan — October 2026 Monthly Retainer',
+    11999,
+    'Paid',
+    '2026-10-02T06:02:00.000Z'
+  ),
+  makeInvoice(
+    'inv_04',
+    'INV-2026-0901',
+    '2026-09-01T04:30:00.000Z',
+    '2026-09-01',
+    '2026-09-08T00:00:00.000Z',
+    'Professional Plan — September 2026 Monthly Retainer',
+    11999,
+    'Paid',
+    '2026-09-01T11:20:00.000Z'
+  ),
+  makeInvoice(
+    'inv_03',
+    'INV-2026-0818',
+    '2026-08-18T07:00:00.000Z',
+    '2026-08-18',
+    '2026-08-25T00:00:00.000Z',
+    'Onam Campaign Creative Shoot & Multilingual Copywriting',
+    6500,
+    'Paid',
+    '2026-08-21T09:10:00.000Z'
+  ),
+  makeInvoice(
+    'inv_02',
+    'INV-2026-0801',
+    '2026-08-01T04:30:00.000Z',
+    '2026-08-01',
+    '2026-08-08T00:00:00.000Z',
+    'Starter Plan — August 2026 Monthly Retainer',
+    4999,
+    'Paid',
+    '2026-08-02T05:00:00.000Z'
+  ),
+  makeInvoice(
+    'inv_01',
+    'INV-2026-0701',
+    '2026-07-01T04:30:00.000Z',
+    '2026-07-01',
+    '2026-07-08T00:00:00.000Z',
+    'Starter Plan — July 2026 Monthly Retainer',
+    4999,
+    'Paid',
+    '2026-07-02T04:48:00.000Z'
+  ),
+];
+
+/**
+ * Placeholder for Spring Boot endpoint: GET /api/billing/invoices
+ */
+export async function fetchInvoices(options?: {
+  simulateEmpty?: boolean;
+  simulateError?: boolean;
+}): Promise<InvoicesResponse> {
+  await delay(450);
+
+  if (options?.simulateError) {
+    throw new ApiError(
+      'Unable to load your GST invoices right now. Please try again.',
+      500,
+      'INVOICES_LOAD_FAILED'
+    );
+  }
+
+  const paymentMethodSummary = `${mockSubscriptionState.paymentMethod.brand} ${mockSubscriptionState.paymentMethod.maskedNumber}`;
+
+  if (options?.simulateEmpty) {
+    return {
+      invoices: [],
+      paymentMethodSummary,
+    };
+  }
+
+  return {
+    invoices: [...mockInvoicesStore],
+    paymentMethodSummary,
+  };
+}
+
+/**
+ * Placeholder for Spring Boot endpoint: POST /api/billing/invoices/:id/pay
+ */
+export async function payInvoice(invoiceId: string): Promise<InvoiceItem> {
+  await delay(650);
+
+  const index = mockInvoicesStore.findIndex((inv) => inv.id === invoiceId);
+  if (index === -1) {
+    throw new ApiError('Invoice not found.', 404, 'INVOICE_NOT_FOUND');
+  }
+
+  const target = mockInvoicesStore[index];
+  if (target.status === 'Paid') {
+    throw new ApiError('This invoice is already paid.', 400, 'ALREADY_PAID');
+  }
+
+  const updated: InvoiceItem = {
+    ...target,
+    status: 'Paid',
+    paidAt: new Date().toISOString(),
+  };
+
+  mockInvoicesStore = [
+    ...mockInvoicesStore.slice(0, index),
+    updated,
+    ...mockInvoicesStore.slice(index + 1),
+  ];
+
+  return updated;
+}
+
+export interface UserSettingsProfile {
+  fullName: string;
+  email: string;
+  mobile: string; // 10-digit Indian mobile number
+  avatarUrl: string | null;
+}
+
+export interface ActiveSessionItem {
+  id: string;
+  deviceLabel: string;
+  browser: string;
+  location: string;
+  ipAddress: string;
+  lastActiveAt: string; // ISO string
+  isCurrent: boolean;
+}
+
+export interface NotificationPreferences {
+  emailOnPostApproval: boolean;
+  emailOnFailedPosts: boolean;
+  emailWeeklySummary: boolean;
+}
+
+export interface AccountSettingsData {
+  profile: UserSettingsProfile;
+  twoFactorEnabled: boolean;
+  activeSessions: ActiveSessionItem[];
+  notifications: NotificationPreferences;
+}
+
+let mockAccountSettingsStore: AccountSettingsData = {
+  profile: {
+    fullName: 'Ananya Menon',
+    email: 'ananya@spicecraft.in',
+    mobile: '9847012345',
+    avatarUrl: null,
+  },
+  twoFactorEnabled: false,
+  activeSessions: [
+    {
+      id: 'sess_current',
+      deviceLabel: 'MacBook Pro · macOS',
+      browser: 'Chrome 131',
+      location: 'Kochi, Kerala',
+      ipAddress: '103.42.198.14',
+      lastActiveAt: '2026-12-06T08:40:00.000Z',
+      isCurrent: true,
+    },
+    {
+      id: 'sess_mobile',
+      deviceLabel: 'iPhone 15 · iOS 18',
+      browser: 'Safari Mobile',
+      location: 'Kochi, Kerala',
+      ipAddress: '49.37.211.89',
+      lastActiveAt: '2026-12-05T14:22:00.000Z',
+      isCurrent: false,
+    },
+    {
+      id: 'sess_office',
+      deviceLabel: 'Studio Workstation · Windows 11',
+      browser: 'Microsoft Edge',
+      location: 'Bengaluru, Karnataka',
+      ipAddress: '122.172.84.210',
+      lastActiveAt: '2026-12-03T06:15:00.000Z',
+      isCurrent: false,
+    },
+  ],
+  notifications: {
+    emailOnPostApproval: true,
+    emailOnFailedPosts: true,
+    emailWeeklySummary: true,
+  },
+};
+
+/**
+ * Placeholder for Spring Boot endpoint: GET /api/settings/account
+ */
+export async function fetchAccountSettings(options?: {
+  simulateEmpty?: boolean;
+  simulateError?: boolean;
+}): Promise<AccountSettingsData | null> {
+  await delay(400);
+
+  if (options?.simulateError) {
+    throw new ApiError(
+      'Unable to load your account settings right now. Please try again.',
+      500,
+      'SETTINGS_LOAD_FAILED'
+    );
+  }
+
+  if (options?.simulateEmpty) {
+    return null;
+  }
+
+  return {
+    profile: { ...mockAccountSettingsStore.profile },
+    twoFactorEnabled: mockAccountSettingsStore.twoFactorEnabled,
+    activeSessions: [...mockAccountSettingsStore.activeSessions],
+    notifications: { ...mockAccountSettingsStore.notifications },
+  };
+}
+
+/**
+ * Placeholder for Spring Boot endpoint: PUT /api/settings/profile
+ */
+export async function saveAccountProfile(
+  profile: UserSettingsProfile
+): Promise<UserSettingsProfile> {
+  await delay(450);
+
+  mockAccountSettingsStore = {
+    ...mockAccountSettingsStore,
+    profile: { ...profile },
+  };
+
+  return { ...mockAccountSettingsStore.profile };
+}
+
+/**
+ * Placeholder for Spring Boot endpoint: PUT /api/settings/security/password
+ */
+export async function updateAccountPassword(input: {
+  currentPassword: string;
+  newPassword: string;
+}): Promise<{ updatedAt: string }> {
+  await delay(550);
+
+  if (input.currentPassword.length < 4) {
+    throw new ApiError(
+      'Current password is incorrect.',
+      400,
+      'INVALID_CURRENT_PASSWORD'
+    );
+  }
+
+  return {
+    updatedAt: new Date().toISOString(),
+  };
+}
+
+/**
+ * Placeholder for Spring Boot endpoint: PUT /api/settings/security/2fa
+ */
+export async function updateTwoFactorAuth(
+  enabled: boolean
+): Promise<{ twoFactorEnabled: boolean }> {
+  await delay(350);
+
+  mockAccountSettingsStore = {
+    ...mockAccountSettingsStore,
+    twoFactorEnabled: enabled,
+  };
+
+  return { twoFactorEnabled: mockAccountSettingsStore.twoFactorEnabled };
+}
+
+/**
+ * Placeholder for Spring Boot endpoint: DELETE /api/settings/security/sessions/:id
+ */
+export async function revokeActiveSession(
+  sessionId: string
+): Promise<ActiveSessionItem[]> {
+  await delay(400);
+
+  mockAccountSettingsStore = {
+    ...mockAccountSettingsStore,
+    activeSessions: mockAccountSettingsStore.activeSessions.filter(
+      (s) => s.id !== sessionId
+    ),
+  };
+
+  return [...mockAccountSettingsStore.activeSessions];
+}
+
+/**
+ * Placeholder for Spring Boot endpoint: PUT /api/settings/notifications
+ */
+export async function saveNotificationPreferences(
+  notifications: NotificationPreferences
+): Promise<NotificationPreferences> {
+  await delay(400);
+
+  mockAccountSettingsStore = {
+    ...mockAccountSettingsStore,
+    notifications: { ...notifications },
+  };
+
+  return { ...mockAccountSettingsStore.notifications };
+}
+
+export type AdminClientPackage = 'Starter' | 'Professional' | 'Enterprise';
+export type AdminClientStatus = 'Active' | 'Trial' | 'Paused' | 'Churned';
+
+export interface AdminClientItem {
+  id: string;
+  businessName: string;
+  city: string;
+  industry: string;
+  contactName: string;
+  contactEmail: string;
+  contactMobile: string;
+  packageTier: AdminClientPackage;
+  monthlyPriceInr: number;
+  status: AdminClientStatus;
+  nextRenewalDate: string | null; // ISO string
+  outstandingInr: number;
+  connectedAccounts: {
+    facebook: boolean;
+    instagram: boolean;
+    whatsapp: boolean;
+  };
+  postsThisMonth: number;
+  joinedAt: string; // ISO string
+}
+
+const PACKAGE_PRICING_INR: Record<AdminClientPackage, number> = {
+  Starter: 4999,
+  Professional: 11999,
+  Enterprise: 24999,
+};
+
+let mockAdminClientsStore: AdminClientItem[] = [
+  {
+    id: 'cli_01',
+    businessName: 'SpiceCraft Foods Pvt. Ltd.',
+    city: 'Kochi, Kerala',
+    industry: 'Food & Spices',
+    contactName: 'Ananya Menon',
+    contactEmail: 'ananya@spicecraft.in',
+    contactMobile: '+91 98470 12345',
+    packageTier: 'Professional',
+    monthlyPriceInr: 11999,
+    status: 'Active',
+    nextRenewalDate: '2027-01-01T00:00:00.000Z',
+    outstandingInr: 18289,
+    connectedAccounts: { facebook: true, instagram: true, whatsapp: true },
+    postsThisMonth: 18,
+    joinedAt: '2026-07-01T00:00:00.000Z',
+  },
+  {
+    id: 'cli_02',
+    businessName: 'Kaveri Heritage Jewellers',
+    city: 'Bengaluru, Karnataka',
+    industry: 'Jewellery & Retail',
+    contactName: 'Raghavendra Rao',
+    contactEmail: 'raghav@kaverijewels.in',
+    contactMobile: '+91 98801 44210',
+    packageTier: 'Enterprise',
+    monthlyPriceInr: 24999,
+    status: 'Active',
+    nextRenewalDate: '2026-12-18T00:00:00.000Z',
+    outstandingInr: 0,
+    connectedAccounts: { facebook: true, instagram: true, whatsapp: true },
+    postsThisMonth: 34,
+    joinedAt: '2026-03-18T00:00:00.000Z',
+  },
+  {
+    id: 'cli_03',
+    businessName: 'FabVastra Handlooms',
+    city: 'Ahmedabad, Gujarat',
+    industry: 'Apparel & Textiles',
+    contactName: 'Meera Patel',
+    contactEmail: 'meera@fabvastra.com',
+    contactMobile: '+91 98250 77412',
+    packageTier: 'Professional',
+    monthlyPriceInr: 11999,
+    status: 'Active',
+    nextRenewalDate: '2026-12-22T00:00:00.000Z',
+    outstandingInr: 0,
+    connectedAccounts: { facebook: true, instagram: true, whatsapp: false },
+    postsThisMonth: 21,
+    joinedAt: '2026-05-22T00:00:00.000Z',
+  },
+  {
+    id: 'cli_04',
+    businessName: 'Arogya Ayurveda Wellness',
+    city: 'Pune, Maharashtra',
+    industry: 'Healthcare & Wellness',
+    contactName: 'Dr. Siddharth Kulkarni',
+    contactEmail: 'siddharth@arogyaayurveda.in',
+    contactMobile: '+91 97654 31890',
+    packageTier: 'Starter',
+    monthlyPriceInr: 4999,
+    status: 'Trial',
+    nextRenewalDate: '2026-12-15T00:00:00.000Z',
+    outstandingInr: 0,
+    connectedAccounts: { facebook: true, instagram: true, whatsapp: false },
+    postsThisMonth: 6,
+    joinedAt: '2026-12-01T00:00:00.000Z',
+  },
+  {
+    id: 'cli_05',
+    businessName: 'Deccan Roasters & Café',
+    city: 'Hyderabad, Telangana',
+    industry: 'Hospitality & F&B',
+    contactName: 'Zoya Khan',
+    contactEmail: 'zoya@deccanroasters.in',
+    contactMobile: '+91 99490 55201',
+    packageTier: 'Professional',
+    monthlyPriceInr: 11999,
+    status: 'Active',
+    nextRenewalDate: '2026-12-28T00:00:00.000Z',
+    outstandingInr: 14159,
+    connectedAccounts: { facebook: false, instagram: true, whatsapp: true },
+    postsThisMonth: 16,
+    joinedAt: '2026-06-28T00:00:00.000Z',
+  },
+  {
+    id: 'cli_06',
+    businessName: 'Malabar Timber & Interiors',
+    city: 'Kozhikode, Kerala',
+    industry: 'Home & Architecture',
+    contactName: 'Nikhil Varma',
+    contactEmail: 'nikhil@malabarinteriors.in',
+    contactMobile: '+91 94470 88213',
+    packageTier: 'Enterprise',
+    monthlyPriceInr: 24999,
+    status: 'Active',
+    nextRenewalDate: '2027-01-05T00:00:00.000Z',
+    outstandingInr: 0,
+    connectedAccounts: { facebook: true, instagram: true, whatsapp: true },
+    postsThisMonth: 28,
+    joinedAt: '2026-04-05T00:00:00.000Z',
+  },
+  {
+    id: 'cli_07',
+    businessName: 'Nizam Heritage Sweets',
+    city: 'Jaipur, Rajasthan',
+    industry: 'Food & Confectionery',
+    contactName: 'Vikram Rathore',
+    contactEmail: 'vikram@nizamsweets.in',
+    contactMobile: '+91 98290 61124',
+    packageTier: 'Starter',
+    monthlyPriceInr: 4999,
+    status: 'Paused',
+    nextRenewalDate: '2027-01-12T00:00:00.000Z',
+    outstandingInr: 5899,
+    connectedAccounts: { facebook: true, instagram: false, whatsapp: false },
+    postsThisMonth: 0,
+    joinedAt: '2026-02-12T00:00:00.000Z',
+  },
+  {
+    id: 'cli_08',
+    businessName: 'GreenLeaf Organic Mart',
+    city: 'Chennai, Tamil Nadu',
+    industry: 'Grocery & D2C',
+    contactName: 'Priya Subramanian',
+    contactEmail: 'priya@greenleaforganics.in',
+    contactMobile: '+91 98400 72341',
+    packageTier: 'Professional',
+    monthlyPriceInr: 11999,
+    status: 'Trial',
+    nextRenewalDate: '2026-12-19T00:00:00.000Z',
+    outstandingInr: 0,
+    connectedAccounts: { facebook: true, instagram: true, whatsapp: true },
+    postsThisMonth: 8,
+    joinedAt: '2026-12-05T00:00:00.000Z',
+  },
+  {
+    id: 'cli_09',
+    businessName: 'Udaipur Craft Studio',
+    city: 'Udaipur, Rajasthan',
+    industry: 'Artisanal Décor',
+    contactName: 'Kavita Sisodia',
+    contactEmail: 'kavita@udaipurcraft.com',
+    contactMobile: '+91 99280 30119',
+    packageTier: 'Starter',
+    monthlyPriceInr: 4999,
+    status: 'Active',
+    nextRenewalDate: '2026-12-26T00:00:00.000Z',
+    outstandingInr: 0,
+    connectedAccounts: { facebook: true, instagram: true, whatsapp: false },
+    postsThisMonth: 11,
+    joinedAt: '2026-08-26T00:00:00.000Z',
+  },
+  {
+    id: 'cli_10',
+    businessName: 'Sahyadri Dairy Co-op',
+    city: 'Nashik, Maharashtra',
+    industry: 'FMCG & Dairy',
+    contactName: 'Amol Deshmukh',
+    contactEmail: 'amol@sahyadridairy.in',
+    contactMobile: '+91 98220 91455',
+    packageTier: 'Starter',
+    monthlyPriceInr: 4999,
+    status: 'Churned',
+    nextRenewalDate: null,
+    outstandingInr: 0,
+    connectedAccounts: { facebook: true, instagram: false, whatsapp: false },
+    postsThisMonth: 0,
+    joinedAt: '2026-01-15T00:00:00.000Z',
+  },
+];
+
+/**
+ * Placeholder for Spring Boot endpoint: GET /api/admin/clients
+ */
+export async function fetchAdminClients(options?: {
+  simulateEmpty?: boolean;
+  simulateError?: boolean;
+}): Promise<AdminClientItem[]> {
+  await delay(450);
+
+  if (options?.simulateError) {
+    throw new ApiError(
+      'Unable to load client directory right now. Please try again.',
+      500,
+      'ADMIN_CLIENTS_LOAD_FAILED'
+    );
+  }
+
+  if (options?.simulateEmpty) {
+    return [];
+  }
+
+  return [...mockAdminClientsStore];
+}
+
+/**
+ * Placeholder for Spring Boot endpoint: GET /api/admin/clients/:id
+ */
+export async function fetchAdminClientById(
+  clientId: string
+): Promise<AdminClientItem> {
+  await delay(300);
+
+  const client = mockAdminClientsStore.find((c) => c.id === clientId);
+  if (!client) {
+    throw new ApiError('Client business not found.', 404, 'CLIENT_NOT_FOUND');
+  }
+
+  return { ...client };
+}
+
+export interface CreateAdminClientInput {
+  businessName: string;
+  city: string;
+  industry: string;
+  contactName: string;
+  contactEmail: string;
+  contactMobile: string;
+  packageTier: AdminClientPackage;
+  status: 'Active' | 'Trial';
+}
+
+/**
+ * Placeholder for Spring Boot endpoint: POST /api/admin/clients
+ */
+export async function createAdminClient(
+  input: CreateAdminClientInput
+): Promise<AdminClientItem> {
+  await delay(550);
+
+  const digits = input.contactMobile.replace(/\D/g, '');
+  const formattedMobile =
+    digits.length === 10
+      ? `+91 ${digits.slice(0, 5)} ${digits.slice(5)}`
+      : input.contactMobile.trim();
+
+  const created: AdminClientItem = {
+    id: `cli_${Date.now()}`,
+    businessName: input.businessName.trim(),
+    city: input.city.trim(),
+    industry: input.industry.trim() || 'Retail & D2C',
+    contactName: input.contactName.trim(),
+    contactEmail: input.contactEmail.trim(),
+    contactMobile: formattedMobile,
+    packageTier: input.packageTier,
+    monthlyPriceInr: PACKAGE_PRICING_INR[input.packageTier],
+    status: input.status,
+    nextRenewalDate:
+      input.status === 'Trial'
+        ? '2026-12-20T00:00:00.000Z'
+        : '2027-01-06T00:00:00.000Z',
+    outstandingInr: 0,
+    connectedAccounts: {
+      facebook: false,
+      instagram: false,
+      whatsapp: false,
+    },
+    postsThisMonth: 0,
+    joinedAt: new Date().toISOString(),
+  };
+
+  mockAdminClientsStore = [created, ...mockAdminClientsStore];
+  return created;
+}
+
+/**
+ * Placeholder for Spring Boot endpoint: PATCH /api/admin/clients/:id/status
+ */
+export async function updateAdminClientStatus(
+  clientId: string,
+  status: AdminClientStatus
+): Promise<AdminClientItem> {
+  await delay(400);
+
+  const index = mockAdminClientsStore.findIndex((c) => c.id === clientId);
+  if (index === -1) {
+    throw new ApiError('Client business not found.', 404, 'CLIENT_NOT_FOUND');
+  }
+
+  const target = mockAdminClientsStore[index];
+  const updated: AdminClientItem = {
+    ...target,
+    status,
+    nextRenewalDate:
+      status === 'Churned'
+        ? null
+        : target.nextRenewalDate ?? '2027-01-06T00:00:00.000Z',
+  };
+
+  mockAdminClientsStore = [
+    ...mockAdminClientsStore.slice(0, index),
+    updated,
+    ...mockAdminClientsStore.slice(index + 1),
+  ];
+
+  return updated;
+}
+
+export interface AdminClientContact {
+  id: string;
+  name: string;
+  role: string;
+  email: string;
+  mobile: string;
+  isPrimary: boolean;
+}
+
+export interface AdminClientChannelDetail {
+  platform: 'Facebook' | 'Instagram' | 'WhatsApp';
+  connected: boolean;
+  handle: string;
+  tokenExpiresAt: string | null; // ISO string
+  daysUntilExpiry: number | null;
+  isMetaToken: boolean;
+}
+
+export interface AdminClientNoteItem {
+  id: string;
+  author: string;
+  authorRole: string;
+  createdAt: string; // ISO string
+  body: string;
+}
+
+export interface AdminClientTicketItem {
+  id: string;
+  ticketNumber: string;
+  subject: string;
+  priority: 'High' | 'Medium' | 'Low';
+  status: 'Open' | 'In progress' | 'Resolved';
+  updatedAt: string;
+  assignedTo: string;
+}
+
+export interface AdminClientDetailData {
+  client: AdminClientItem;
+  keyContacts: AdminClientContact[];
+  channels: AdminClientChannelDetail[];
+  contentStats: {
+    postsThisMonth: number;
+    monthlyTarget: number;
+    approvalRatePercent: number;
+    avgApprovalHours: number;
+    scheduledNext7Days: number;
+    recentPosts: {
+      id: string;
+      postId?: string;
+      caption: string;
+      platform: string;
+      status: string;
+      date: string;
+    }[];
+  };
+  billing: {
+    invoices: InvoiceItem[];
+    payments: {
+      id: string;
+      paidAt: string;
+      invoiceNumber: string;
+      amountInr: number;
+      method: string;
+    }[];
+  };
+  notes: AdminClientNoteItem[];
+  tickets: AdminClientTicketItem[];
+}
+
+const REFERENCE_TODAY_MS = new Date('2026-12-06T00:00:00.000Z').getTime();
+
+function computeDaysUntil(isoDate: string | null): number | null {
+  if (!isoDate) return null;
+  const diffMs = new Date(isoDate).getTime() - REFERENCE_TODAY_MS;
+  return Math.ceil(diffMs / (1000 * 60 * 60 * 24));
+}
+
+const mockClientNotesStore: Record<string, AdminClientNoteItem[]> = {
+  cli_01: [
+    {
+      id: 'note_01',
+      author: 'Priya Sharma',
+      authorRole: 'Account Strategist',
+      createdAt: '2026-12-05T07:20:00.000Z',
+      body: 'Client confirmed December festive hamper shoot assets are approved for Instagram and Facebook carousels.',
+    },
+    {
+      id: 'note_02',
+      author: 'Arjun Nair',
+      authorRole: 'Operations Lead',
+      createdAt: '2026-12-02T11:10:00.000Z',
+      body: 'Meta Page user access token expires on 10 Dec 2026 — reminded Ananya to re-authenticate before Friday.',
+    },
+  ],
+};
+
+const mockClientTicketsStore: Record<string, AdminClientTicketItem[]> = {
+  cli_01: [
+    {
+      id: 'tkt_01',
+      ticketNumber: 'TKT-2048',
+      subject: 'Meta Page token refresh prompt on Facebook connector',
+      priority: 'High',
+      status: 'In progress',
+      updatedAt: '2026-12-05T09:15:00.000Z',
+      assignedTo: 'Arjun Nair',
+    },
+    {
+      id: 'tkt_02',
+      ticketNumber: 'TKT-2031',
+      subject: 'Add Malayalam holiday caption option for Onam replay campaign',
+      priority: 'Low',
+      status: 'Resolved',
+      updatedAt: '2026-11-28T06:45:00.000Z',
+      assignedTo: 'Priya Sharma',
+    },
+  ],
+};
+
+function buildDefaultNotes(client: AdminClientItem): AdminClientNoteItem[] {
+  return [
+    {
+      id: `note_init_${client.id}`,
+      author: 'Priya Sharma',
+      authorRole: 'Account Strategist',
+      createdAt: '2026-12-01T08:00:00.000Z',
+      body: `Monthly check-in completed with ${client.contactName}. Content calendar synced for ${client.packageTier} deliverables.`,
+    },
+  ];
+}
+
+function buildDefaultTickets(client: AdminClientItem): AdminClientTicketItem[] {
+  return [
+    {
+      id: `tkt_init_${client.id}`,
+      ticketNumber: `TKT-${2060 + (client.id.charCodeAt(client.id.length - 1) % 30)}`,
+      subject: `Verify Q4 posting time slots for ${client.businessName}`,
+      priority: 'Medium',
+      status: 'Open',
+      updatedAt: '2026-12-04T10:30:00.000Z',
+      assignedTo: 'Priya Sharma',
+    },
+  ];
+}
+
+/**
+ * Placeholder for Spring Boot endpoint: GET /api/admin/clients/:id/detail
+ */
+export async function fetchAdminClientDetail(
+  clientId: string,
+  options?: { simulateError?: boolean }
+): Promise<AdminClientDetailData> {
+  await delay(400);
+
+  if (options?.simulateError) {
+    throw new ApiError(
+      'Unable to load client workspace details right now. Please try again.',
+      500,
+      'CLIENT_DETAIL_LOAD_FAILED'
+    );
+  }
+
+  const client = mockAdminClientsStore.find((c) => c.id === clientId);
+  if (!client) {
+    throw new ApiError('Client business not found.', 404, 'CLIENT_NOT_FOUND');
+  }
+
+  if (!mockClientNotesStore[client.id]) {
+    mockClientNotesStore[client.id] = buildDefaultNotes(client);
+  }
+  if (!mockClientTicketsStore[client.id]) {
+    mockClientTicketsStore[client.id] = buildDefaultTickets(client);
+  }
+
+  const slug = client.businessName
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '')
+    .slice(0, 14);
+
+  // Give cli_01, cli_03, and cli_05 a Meta token expiring within 7 days so warning badge is testable
+  const fbExpiry = !client.connectedAccounts.facebook
+    ? null
+    : client.id === 'cli_01'
+      ? '2026-12-10T00:00:00.000Z'
+      : client.id === 'cli_05'
+        ? '2026-12-11T00:00:00.000Z'
+        : '2027-01-24T00:00:00.000Z';
+
+  const igExpiry = !client.connectedAccounts.instagram
+    ? null
+    : client.id === 'cli_03'
+      ? '2026-12-09T00:00:00.000Z'
+      : '2027-01-28T00:00:00.000Z';
+
+  const waExpiry = !client.connectedAccounts.whatsapp
+    ? null
+    : '2027-06-30T00:00:00.000Z';
+
+  const channels: AdminClientChannelDetail[] = [
+    {
+      platform: 'Facebook',
+      connected: client.connectedAccounts.facebook,
+      handle: client.connectedAccounts.facebook
+        ? `${client.businessName} Page`
+        : 'Not connected',
+      tokenExpiresAt: fbExpiry,
+      daysUntilExpiry: computeDaysUntil(fbExpiry),
+      isMetaToken: true,
+    },
+    {
+      platform: 'Instagram',
+      connected: client.connectedAccounts.instagram,
+      handle: client.connectedAccounts.instagram
+        ? `@${slug}.in`
+        : 'Not connected',
+      tokenExpiresAt: igExpiry,
+      daysUntilExpiry: computeDaysUntil(igExpiry),
+      isMetaToken: true,
+    },
+    {
+      platform: 'WhatsApp',
+      connected: client.connectedAccounts.whatsapp,
+      handle: client.connectedAccounts.whatsapp
+        ? client.contactMobile
+        : 'Not connected',
+      tokenExpiresAt: waExpiry,
+      daysUntilExpiry: computeDaysUntil(waExpiry),
+      isMetaToken: false,
+    },
+  ];
+
+  const monthlyTarget =
+    client.packageTier === 'Enterprise'
+      ? 40
+      : client.packageTier === 'Professional'
+        ? 30
+        : 12;
+
+  const clientInvoices: InvoiceItem[] =
+    client.id === 'cli_01'
+      ? [...mockInvoicesStore]
+      : [
+          makeInvoice(
+            `inv_${client.id}_dec`,
+            `INV-2026-12${client.id.slice(-2)}`,
+            '2026-12-01T04:30:00.000Z',
+            '2026-12-01',
+            '2026-12-10T00:00:00.000Z',
+            `${client.packageTier} Plan — December 2026 Monthly Retainer`,
+            client.monthlyPriceInr,
+            client.outstandingInr > 0 ? 'Overdue' : 'Paid',
+            client.outstandingInr > 0 ? undefined : '2026-12-02T05:15:00.000Z'
+          ),
+          makeInvoice(
+            `inv_${client.id}_nov`,
+            `INV-2026-11${client.id.slice(-2)}`,
+            '2026-11-01T04:30:00.000Z',
+            '2026-11-01',
+            '2026-11-08T00:00:00.000Z',
+            `${client.packageTier} Plan — November 2026 Monthly Retainer`,
+            client.monthlyPriceInr,
+            'Paid',
+            '2026-11-02T06:00:00.000Z'
+          ),
+        ];
+
+  const payments = clientInvoices
+    .filter((inv) => inv.status === 'Paid')
+    .map((inv) => ({
+      id: `pay_${inv.id}`,
+      paidAt: inv.paidAt ?? inv.issuedAt,
+      invoiceNumber: inv.invoiceNumber,
+      amountInr: inv.totalAmountInr,
+      method: 'Visa •••• 4289',
+    }));
+
+  return {
+    client: { ...client },
+    keyContacts: [
+      {
+        id: `cnt_1_${client.id}`,
+        name: client.contactName,
+        role: 'Primary Decision Maker',
+        email: client.contactEmail,
+        mobile: client.contactMobile,
+        isPrimary: true,
+      },
+      {
+        id: `cnt_2_${client.id}`,
+        name: 'Karthik Subramanian',
+        role: 'Brand Coordinator',
+        email: `marketing@${slug}.in`,
+        mobile: '+91 98451 66702',
+        isPrimary: false,
+      },
+    ],
+    channels,
+    contentStats: {
+      postsThisMonth: client.postsThisMonth,
+      monthlyTarget,
+      approvalRatePercent: client.status === 'Churned' ? 0 : 94,
+      avgApprovalHours: 3.8,
+      scheduledNext7Days: client.status === 'Active' ? 6 : 2,
+      recentPosts: [
+        {
+          id: 'cp_1',
+          postId: 'post_101',
+          caption: `${client.businessName} — December spotlight reel & seasonal showcase.`,
+          platform: 'Instagram',
+          status: 'Published',
+          date: '2026-12-05T13:00:00.000Z',
+        },
+        {
+          id: 'cp_2',
+          postId: 'post_102',
+          caption: `Customer highlight and product craft story for ${client.city}.`,
+          platform: 'Facebook',
+          status: 'Needs approval',
+          date: '2026-12-08T09:30:00.000Z',
+        },
+        {
+          id: 'cp_3',
+          postId: 'post_103',
+          caption: 'Mid-month festive catalogue announcement for wholesale & repeat buyers.',
+          platform: 'WhatsApp',
+          status: 'Scheduled',
+          date: '2026-12-10T11:00:00.000Z',
+        },
+      ],
+    },
+    billing: {
+      invoices: clientInvoices,
+      payments,
+    },
+    notes: [...mockClientNotesStore[client.id]],
+    tickets: [...mockClientTicketsStore[client.id]],
+  };
+}
+
+/**
+ * Placeholder for Spring Boot endpoint: PATCH /api/admin/clients/:id/package
+ */
+export async function changeAdminClientPackage(
+  clientId: string,
+  packageTier: AdminClientPackage
+): Promise<AdminClientItem> {
+  await delay(450);
+
+  const index = mockAdminClientsStore.findIndex((c) => c.id === clientId);
+  if (index === -1) {
+    throw new ApiError('Client business not found.', 404, 'CLIENT_NOT_FOUND');
+  }
+
+  const updated: AdminClientItem = {
+    ...mockAdminClientsStore[index],
+    packageTier,
+    monthlyPriceInr: PACKAGE_PRICING_INR[packageTier],
+  };
+
+  mockAdminClientsStore = [
+    ...mockAdminClientsStore.slice(0, index),
+    updated,
+    ...mockAdminClientsStore.slice(index + 1),
+  ];
+
+  return updated;
+}
+
+/**
+ * Placeholder for Spring Boot endpoint: POST /api/admin/clients/:id/payment-reminder
+ */
+export async function sendPaymentReminder(
+  clientId: string
+): Promise<{ sentTo: string; note: AdminClientNoteItem }> {
+  await delay(500);
+
+  const client = mockAdminClientsStore.find((c) => c.id === clientId);
+  if (!client) {
+    throw new ApiError('Client business not found.', 404, 'CLIENT_NOT_FOUND');
+  }
+
+  const note: AdminClientNoteItem = {
+    id: `note_rem_${Date.now()}`,
+    author: 'Billing Automation',
+    authorRole: 'Admin Action',
+    createdAt: new Date().toISOString(),
+    body: `Sent payment reminder to ${client.contactEmail} (${client.contactMobile}) for ${client.outstandingInr > 0 ? `outstanding balance of ₹${client.outstandingInr.toLocaleString('en-IN')}` : 'upcoming renewal invoice'}.`,
+  };
+
+  mockClientNotesStore[clientId] = [
+    note,
+    ...(mockClientNotesStore[clientId] ?? buildDefaultNotes(client)),
+  ];
+
+  return {
+    sentTo: client.contactEmail,
+    note,
+  };
+}
+
+/**
+ * Placeholder for Spring Boot endpoint: POST /api/admin/clients/:id/notes
+ */
+export async function addAdminClientNote(
+  clientId: string,
+  body: string,
+  authorName: string
+): Promise<AdminClientNoteItem> {
+  await delay(350);
+
+  const client = mockAdminClientsStore.find((c) => c.id === clientId);
+  if (!client) {
+    throw new ApiError('Client business not found.', 404, 'CLIENT_NOT_FOUND');
+  }
+
+  const note: AdminClientNoteItem = {
+    id: `note_${Date.now()}`,
+    author: authorName || 'Agency Admin',
+    authorRole: 'Account Manager',
+    createdAt: new Date().toISOString(),
+    body: body.trim(),
+  };
+
+  mockClientNotesStore[clientId] = [
+    note,
+    ...(mockClientNotesStore[clientId] ?? buildDefaultNotes(client)),
+  ];
+
+  return note;
+}
+
+/**
+ * Placeholder for Spring Boot endpoint: PATCH /api/admin/clients/:id/tickets/:ticketId
+ */
+export async function updateAdminTicketStatus(
+  clientId: string,
+  ticketId: string,
+  status: AdminClientTicketItem['status']
+): Promise<AdminClientTicketItem[]> {
+  await delay(300);
+
+  const list = mockClientTicketsStore[clientId] ?? [];
+  mockClientTicketsStore[clientId] = list.map((t) =>
+    t.id === ticketId
+      ? { ...t, status, updatedAt: new Date().toISOString() }
+      : t
+  );
+
+  return [...mockClientTicketsStore[clientId]];
+}
+
+
+
+
+
+
 
 
 

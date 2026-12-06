@@ -1086,9 +1086,17 @@ export function DashboardPage() {
                     <h2 className="text-sm font-semibold text-slate-900">
                       Monthly plan
                     </h2>
-                    <span className="text-xs font-medium text-[#0F766E]">
-                      {data.subscription.status}
-                    </span>
+                    <div className="flex items-center gap-3">
+                      <span className="text-xs font-medium text-[#0F766E]">
+                        {data.subscription.status}
+                      </span>
+                      <Link
+                        to="/subscription"
+                        className="text-xs font-medium text-[#0F766E] hover:underline whitespace-nowrap"
+                      >
+                        Manage
+                      </Link>
+                    </div>
                   </div>
                   <p className="text-xs text-slate-600">
                     {data.subscription.planName}
@@ -1109,6 +1117,27 @@ export function DashboardPage() {
                     </div>
                   </div>
                 </section>
+
+                <div className="flex flex-wrap items-center justify-between gap-2 px-1 text-xs font-medium text-slate-600">
+                  <Link
+                    to="/invoices"
+                    className="hover:text-[#0F766E] hover:underline"
+                  >
+                    View GST invoices
+                  </Link>
+                  <Link
+                    to="/admin/clients"
+                    className="hover:text-[#0F766E] hover:underline"
+                  >
+                    Admin clients
+                  </Link>
+                  <Link
+                    to="/settings"
+                    className="hover:text-[#0F766E] hover:underline"
+                  >
+                    Account settings
+                  </Link>
+                </div>
               </aside>
             </div>
           </>

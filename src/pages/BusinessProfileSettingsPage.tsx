@@ -42,6 +42,18 @@ export function BusinessProfileSettingsPage() {
             >
               Posting preferences
             </Link>
+            <Link
+              to="/subscription"
+              className="hover:text-[#0F766E] whitespace-nowrap shrink-0"
+            >
+              Subscription
+            </Link>
+            <Link
+              to="/settings"
+              className="hover:text-[#0F766E] whitespace-nowrap shrink-0"
+            >
+              Account settings
+            </Link>
           </nav>
 
           <div className="flex items-center gap-3 shrink-0">
