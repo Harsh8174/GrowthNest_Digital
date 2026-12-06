@@ -467,15 +467,27 @@ export function PostingPreferencesPage() {
                       .
                     </AlertDescription>
                   </div>
-                  <Button
-                    type="button"
-                    size="sm"
-                    onClick={() => navigate('/dashboard')}
-                    className="shrink-0"
-                  >
-                    Go to dashboard
-                    <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-                  </Button>
+                  <div className="flex items-center gap-2 shrink-0">
+                    {!isSettingsMode && (
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        onClick={() => navigate('/onboarding/checklist')}
+                        className="bg-white"
+                      >
+                        View checklist
+                      </Button>
+                    )}
+                    <Button
+                      type="button"
+                      size="sm"
+                      onClick={() => navigate('/dashboard')}
+                    >
+                      Go to dashboard
+                      <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                    </Button>
+                  </div>
                 </Alert>
               )}
 
@@ -932,10 +944,10 @@ export function PostingPreferencesPage() {
                 <div className="border-t border-slate-200 pt-4 flex items-center justify-between text-xs text-slate-500">
                   <span>Timezone: Asia/Kolkata</span>
                   <Link
-                    to="/dashboard"
+                    to="/onboarding/checklist"
                     className="font-medium text-[#0F766E] hover:underline"
                   >
-                    Skip to dashboard
+                    View setup checklist
                   </Link>
                 </div>
               )}

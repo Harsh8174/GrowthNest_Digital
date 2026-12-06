@@ -4,9 +4,15 @@ import { BusinessProfileOnboardingPage } from '@/src/pages/BusinessProfileOnboar
 import { BusinessProfileSettingsPage } from '@/src/pages/BusinessProfileSettingsPage';
 import { ConnectSocialAccountsPage } from '@/src/pages/ConnectSocialAccountsPage';
 import { ConnectWhatsAppPage } from '@/src/pages/ConnectWhatsAppPage';
+import { ContentCalendarPage } from '@/src/pages/ContentCalendarPage';
+import { CreatePostPage } from '@/src/pages/CreatePostPage';
 import { DashboardPage } from '@/src/pages/DashboardPage';
 import { ForgotPasswordPage } from '@/src/pages/ForgotPasswordPage';
 import { LoginPage } from '@/src/pages/LoginPage';
+import { MediaLibraryPage } from '@/src/pages/MediaLibraryPage';
+import { OnboardingChecklistPage } from '@/src/pages/OnboardingChecklistPage';
+import { PostDetailPage } from '@/src/pages/PostDetailPage';
+import { PostHistoryPage } from '@/src/pages/PostHistoryPage';
 import { PostingPreferencesPage } from '@/src/pages/PostingPreferencesPage';
 import { ResetPasswordPage } from '@/src/pages/ResetPasswordPage';
 import { SignUpPage } from '@/src/pages/SignUpPage';
@@ -29,6 +35,15 @@ export default function App() {
         />
         <Route path="/invite" element={<AcceptInvitationPage />} />
         <Route path="/invite/:token" element={<AcceptInvitationPage />} />
+        <Route path="/onboarding" element={<OnboardingChecklistPage />} />
+        <Route
+          path="/onboarding/checklist"
+          element={<OnboardingChecklistPage />}
+        />
+        <Route
+          path="/onboarding/complete"
+          element={<OnboardingChecklistPage />}
+        />
         <Route
           path="/onboarding/business-profile"
           element={<BusinessProfileOnboardingPage />}
@@ -62,6 +77,14 @@ export default function App() {
           path="/settings/posting-preferences"
           element={<PostingPreferencesPage />}
         />
+        <Route path="/calendar" element={<ContentCalendarPage />} />
+        <Route path="/history" element={<PostHistoryPage />} />
+        <Route path="/post-history" element={<PostHistoryPage />} />
+        <Route path="/media" element={<MediaLibraryPage />} />
+        <Route path="/media-library" element={<MediaLibraryPage />} />
+        <Route path="/posts/new" element={<CreatePostPage />} />
+        <Route path="/create-post" element={<CreatePostPage />} />
+        <Route path="/posts/:id" element={<PostDetailPage />} />
         <Route path="/dashboard" element={<DashboardPage />} />
         <Route path="*" element={<Navigate to="/login" replace />} />
       </Routes>

@@ -1,3 +1,5 @@
+import { formatTimeIST } from '@/src/lib/format';
+
 export interface AuthUser {
   id: string;
   name: string;
@@ -150,14 +152,97 @@ export interface PostingPreferencesPayload {
   autoApprove: boolean;
 }
 
-export interface ContentPost {
+export type PostPlatform = 'Facebook' | 'Instagram' | 'WhatsApp Business';
+
+export type PostStatus =
+  | 'Pending approval'
+  | 'Approved'
+  | 'Changes requested'
+  | 'Rejected'
+  | 'Published';
+
+export interface PostTimelineEvent {
+  id: string;
+  type:
+    | 'created'
+    | 'edited'
+    | 'approved'
+    | 'changes_requested'
+    | 'rejected'
+    | 'rescheduled'
+    | 'published'
+    | 'comment';
+  actorName: string;
+  actorRole: 'Agency team' | 'Client';
+  timestamp: string;
+  summary: string;
+  note?: string;
+}
+
+export interface PostComment {
+  id: string;
+  authorName: string;
+  authorRole: 'Agency team' | 'Client';
+  createdAt: string;
+  body: string;
+}
+
+export interface PostDetail {
   id: string;
   title: string;
-  channel: 'Facebook' | 'Instagram' | 'WhatsApp Business';
+  businessName: string;
+  businessHandle: string;
+  platforms: PostPlatform[];
   scheduledDate: string;
   scheduledTimeIST: string;
   caption: string;
-  status: 'Pending approval' | 'Approved' | 'Changes requested';
+  hashtags: string;
+  mediaUrl: string | null;
+  mediaAlt: string;
+  status: PostStatus;
+  timeline: PostTimelineEvent[];
+  comments: PostComment[];
+}
+
+export interface ContentPost {
+  id: string;
+  title: string;
+  channel: PostPlatform;
+  platforms?: PostPlatform[];
+  scheduledDate: string;
+  scheduledTimeIST: string;
+  caption: string;
+  status: PostStatus;
+  thumbnailUrl?: string | null;
+  thumbnailAlt?: string;
+}
+
+export interface OnboardingChecklistItem {
+  id:
+    | 'business_profile'
+    | 'social_accounts'
+    | 'whatsapp'
+    | 'posting_preferences';
+  title: string;
+  description: string;
+  optional: boolean;
+  completed: boolean;
+  statusLabel: string;
+  actionLabel: string;
+  route: string;
+}
+
+export interface OnboardingChecklistState {
+  items: OnboardingChecklistItem[];
+  requiredCompletedCount: number;
+  requiredTotalCount: number;
+  allRequiredComplete: boolean;
+  progressPercent: number;
+}
+
+export interface StatTrend {
+  label: string;
+  direction: 'up' | 'down' | 'neutral';
 }
 
 export interface DashboardData {
@@ -168,10 +253,14 @@ export interface DashboardData {
     status: 'Active';
   };
   metrics: {
-    totalReach: number;
-    qualifiedEnquiries: number;
-    monthlyAdSpendINR: number;
-    postsPublished: number;
+    postsThisMonth: number;
+    postsThisMonthTrend: StatTrend;
+    scheduledPosts: number;
+    scheduledPostsTrend: StatTrend;
+    pendingApprovals: number;
+    pendingApprovalsTrend: StatTrend;
+    totalReachLast30Days: number;
+    totalReachTrend: StatTrend;
     reportingMonth: string;
   };
   connectedAccounts: ConnectedAccount[];
@@ -210,31 +299,88 @@ const DEMO_ADMIN_USER: AuthUser = {
 
 let mockPostsStore: ContentPost[] = [
   {
+    id: 'post_104',
+    title: 'Corporate Festive Spice Hamper Launch',
+    channel: 'Instagram',
+    platforms: ['Instagram', 'Facebook'],
+    scheduledDate: '2026-12-07T06:00:00.000Z',
+    scheduledTimeIST: '11:30 AM IST',
+    caption:
+      'Handcrafted teak gift hampers with Kashmiri saffron, green cardamom, and whole cloves—custom branding available for bulk corporate orders.',
+    status: 'Pending approval',
+    thumbnailUrl: '/src/assets/images/post_festive_hampers_1796541660814.jpg',
+    thumbnailAlt:
+      'Wooden spice gift box with brass ribbon alongside cardamom, cloves, and saffron jars',
+  },
+  {
     id: 'post_101',
     title: 'Weekend Masala Sampler Offer',
     channel: 'Instagram',
+    platforms: ['Instagram', 'Facebook'],
     scheduledDate: '2026-12-08T05:30:00.000Z',
     scheduledTimeIST: '11:00 AM IST',
-    caption: 'Order our 5-pack stone-ground spice box this weekend and get free shipping across India.',
+    caption:
+      'Order our 5-pack stone-ground spice box this weekend and get free shipping across India. Freshly packed in small batches in Kochi.',
     status: 'Pending approval',
+    thumbnailUrl: '/src/assets/images/post_spice_sampler_1796541055400.jpg',
+    thumbnailAlt:
+      'Five glass spice jars arranged on a stone surface',
   },
   {
     id: 'post_102',
     title: 'Wholesale Catalogue Broadcast',
     channel: 'WhatsApp Business',
+    platforms: ['WhatsApp Business'],
     scheduledDate: '2026-12-10T04:30:00.000Z',
     scheduledTimeIST: '10:00 AM IST',
-    caption: 'Updated December wholesale price list for HoReCa partners is now ready. Reply YES for PDF.',
+    caption:
+      'Updated December wholesale price list for HoReCa partners is now ready. Reply YES to receive the PDF catalogue directly on WhatsApp.',
     status: 'Pending approval',
+    thumbnailUrl: '/src/assets/images/post_wholesale_catalog_1796541661668.jpg',
+    thumbnailAlt:
+      'Wholesale spice brochure surrounded by kraft spice pouches and whole spices',
+  },
+  {
+    id: 'post_105',
+    title: 'Winter Chai & Cardamom Blend Guide',
+    channel: 'Instagram',
+    platforms: ['Instagram'],
+    scheduledDate: '2026-12-11T13:00:00.000Z',
+    scheduledTimeIST: '06:30 PM IST',
+    caption:
+      'Pair single-origin Idukki green cardamom with crushed ginger for café-style masala chai at home. Restocked in 250g tins.',
+    status: 'Approved',
+    thumbnailUrl: '/src/assets/images/post_spice_sampler_1796541055400.jpg',
+    thumbnailAlt:
+      'Assorted whole spices in glass jars for winter chai blends',
   },
   {
     id: 'post_103',
     title: 'Behind the Scenes: Roasting Batch #42',
     channel: 'Facebook',
+    platforms: ['Facebook', 'Instagram'],
     scheduledDate: '2026-12-12T12:00:00.000Z',
     scheduledTimeIST: '05:30 PM IST',
-    caption: 'Freshly sourced Guntur chillies roasted in small batches for consistent aroma and colour.',
+    caption:
+      'Freshly sourced Guntur chillies roasted in small batches for consistent aroma and colour.',
     status: 'Approved',
+    thumbnailUrl: '/src/assets/images/post_roasting_batch_1796541055615.jpg',
+    thumbnailAlt:
+      'Roasted red Guntur chillies and whole cumin seeds in a brass tray',
+  },
+  {
+    id: 'post_106',
+    title: 'Mid-Month Restaurant Supply Restock',
+    channel: 'Facebook',
+    platforms: ['Facebook'],
+    scheduledDate: '2026-12-15T05:30:00.000Z',
+    scheduledTimeIST: '11:00 AM IST',
+    caption:
+      'Direct mill pricing on 5 kg and 10 kg bulk packs for hotels and cloud kitchens across Bengaluru, Mumbai, and Pune.',
+    status: 'Approved',
+    thumbnailUrl: '/src/assets/images/post_wholesale_catalog_1796541661668.jpg',
+    thumbnailAlt:
+      'Bulk spice kraft pouches and B2B wholesale brochure',
   },
 ];
 
@@ -640,16 +786,39 @@ export async function fetchDashboardData(options?: {
         status: 'Active',
       },
       metrics: {
-        totalReach: 0,
-        qualifiedEnquiries: 0,
-        monthlyAdSpendINR: 0,
-        postsPublished: 0,
+        postsThisMonth: 0,
+        postsThisMonthTrend: {
+          label: 'No posts yet',
+          direction: 'neutral',
+        },
+        scheduledPosts: 0,
+        scheduledPostsTrend: {
+          label: '0 in queue',
+          direction: 'neutral',
+        },
+        pendingApprovals: 0,
+        pendingApprovalsTrend: {
+          label: 'All caught up',
+          direction: 'neutral',
+        },
+        totalReachLast30Days: 0,
+        totalReachTrend: {
+          label: 'Connect accounts to track',
+          direction: 'neutral',
+        },
         reportingMonth: 'December 2026',
       },
       connectedAccounts: [],
       posts: [],
     };
   }
+
+  const pendingCount = mockPostsStore.filter(
+    (p) => p.status === 'Pending approval'
+  ).length;
+  const scheduledCount = mockPostsStore.filter(
+    (p) => p.status === 'Approved' || p.status === 'Pending approval'
+  ).length;
 
   return {
     subscription: {
@@ -659,11 +828,30 @@ export async function fetchDashboardData(options?: {
       status: 'Active',
     },
     metrics: {
-      totalReach: 142500,
-      qualifiedEnquiries: 348,
-      monthlyAdSpendINR: 100000,
-      postsPublished: 18,
-      reportingMonth: 'November 2026',
+      postsThisMonth: 18,
+      postsThisMonthTrend: {
+        label: '+3 vs last month',
+        direction: 'up',
+      },
+      scheduledPosts: scheduledCount,
+      scheduledPostsTrend: {
+        label: '+2 this week',
+        direction: 'up',
+      },
+      pendingApprovals: pendingCount,
+      pendingApprovalsTrend: {
+        label:
+          pendingCount > 0
+            ? `${pendingCount} awaiting review`
+            : 'All reviewed',
+        direction: pendingCount > 0 ? 'neutral' : 'up',
+      },
+      totalReachLast30Days: 142500,
+      totalReachTrend: {
+        label: '+18.4% vs prev 30 days',
+        direction: 'up',
+      },
+      reportingMonth: 'December 2026',
     },
     connectedAccounts: [
       {
@@ -688,7 +876,11 @@ export async function fetchDashboardData(options?: {
         lastSyncedAt: '2026-12-03T11:30:00.000Z',
       },
     ],
-    posts: [...mockPostsStore],
+    posts: [...mockPostsStore].sort(
+      (a, b) =>
+        new Date(a.scheduledDate).getTime() -
+        new Date(b.scheduledDate).getTime()
+    ),
   };
 }
 
@@ -697,7 +889,8 @@ export async function fetchDashboardData(options?: {
  */
 export async function updatePostApproval(
   postId: string,
-  status: 'Approved' | 'Changes requested'
+  status: 'Approved' | 'Changes requested',
+  note?: string
 ): Promise<ContentPost> {
   await delay(350);
   const found = mockPostsStore.find((p) => p.id === postId);
@@ -705,7 +898,105 @@ export async function updatePostApproval(
     throw new ApiError('Post not found.', 404, 'NOT_FOUND');
   }
   found.status = status;
+
+  const detail = MOCK_POST_DETAILS[postId];
+  if (detail) {
+    const nowIso = new Date().toISOString();
+    detail.status = status;
+    detail.timeline.push({
+      id: `ev_${Date.now()}`,
+      type: status === 'Approved' ? 'approved' : 'changes_requested',
+      actorName: 'Ananya Sharma',
+      actorRole: 'Client',
+      timestamp: nowIso,
+      summary:
+        status === 'Approved'
+          ? 'Approved post for scheduled publishing.'
+          : 'Requested changes from the dashboard.',
+      note: note?.trim() || undefined,
+    });
+    if (note?.trim()) {
+      detail.comments.push({
+        id: `cmt_${Date.now()}`,
+        authorName: 'Ananya Sharma',
+        authorRole: 'Client',
+        createdAt: nowIso,
+        body: note.trim(),
+      });
+    }
+  }
+
   return { ...found };
+}
+
+/**
+ * Placeholder for Spring Boot endpoint: POST /api/portal/posts
+ */
+export async function createDashboardPost(payload: {
+  title: string;
+  channel: PostPlatform;
+  scheduledDateInput: string;
+  scheduledTimeInput: string;
+  caption: string;
+}): Promise<ContentPost> {
+  await delay(450);
+
+  const scheduledIso = new Date(
+    `${payload.scheduledDateInput}T${payload.scheduledTimeInput}:00+05:30`
+  ).toISOString();
+  const formattedTime = formatTime24To12IST(payload.scheduledTimeInput);
+  const id = `post_${Date.now()}`;
+
+  const defaultThumb =
+    payload.channel === 'WhatsApp Business'
+      ? '/src/assets/images/post_wholesale_catalog_1796541661668.jpg'
+      : '/src/assets/images/post_festive_hampers_1796541660814.jpg';
+
+  const newPost: ContentPost = {
+    id,
+    title: payload.title.trim(),
+    channel: payload.channel,
+    platforms: [payload.channel],
+    scheduledDate: scheduledIso,
+    scheduledTimeIST: formattedTime,
+    caption: payload.caption.trim(),
+    status: 'Pending approval',
+    thumbnailUrl: defaultThumb,
+    thumbnailAlt: `${payload.title.trim()} post preview`,
+  };
+
+  mockPostsStore = [...mockPostsStore, newPost];
+
+  MOCK_POST_DETAILS[id] = {
+    id,
+    title: newPost.title,
+    businessName: 'SpiceCraft India',
+    businessHandle:
+      payload.channel === 'WhatsApp Business'
+        ? '+91 98201 44120'
+        : '@spicecraft.india',
+    platforms: [payload.channel],
+    scheduledDate: scheduledIso,
+    scheduledTimeIST: formattedTime,
+    caption: newPost.caption,
+    hashtags: '#SpiceCraftIndia',
+    mediaUrl: defaultThumb,
+    mediaAlt: newPost.thumbnailAlt ?? newPost.title,
+    status: 'Pending approval',
+    timeline: [
+      {
+        id: `ev_${Date.now()}`,
+        type: 'created',
+        actorName: 'Ananya Sharma',
+        actorRole: 'Client',
+        timestamp: new Date().toISOString(),
+        summary: 'Created post request from client dashboard.',
+      },
+    ],
+    comments: [],
+  };
+
+  return { ...newPost };
 }
 
 const MOCK_INVITATIONS: Record<string, Omit<InvitationDetails, 'token'>> = {
@@ -1220,3 +1511,2008 @@ export async function savePostingPreferences(
     savedAt: new Date().toISOString(),
   };
 }
+
+const MOCK_POST_DETAILS: Record<string, PostDetail> = {
+  post_101: {
+    id: 'post_101',
+    title: 'Weekend Masala Sampler Offer',
+    businessName: 'SpiceCraft India',
+    businessHandle: '@spicecraft.india',
+    platforms: ['Instagram', 'Facebook'],
+    scheduledDate: '2026-12-08T05:30:00.000Z',
+    scheduledTimeIST: '11:00 AM IST',
+    caption:
+      'Order our 5-pack stone-ground spice box this weekend and get free shipping across India. Freshly packed in small batches in Kochi for everyday cooking.',
+    hashtags: '#SpiceCraftIndia #IndianSpices #ArtisanalKitchen #SmallBatch',
+    mediaUrl: '/src/assets/images/post_spice_sampler_1796541055400.jpg',
+    mediaAlt:
+      'Five glass spice jars of star anise, cardamom, saffron, turmeric, and cinnamon arranged on a stone surface',
+    status: 'Pending approval',
+    timeline: [
+      {
+        id: 'ev_101_1',
+        type: 'created',
+        actorName: 'Rohan Mehta',
+        actorRole: 'Agency team',
+        timestamp: '2026-12-04T06:00:00.000Z',
+        summary: 'Created draft post and uploaded product photography.',
+      },
+      {
+        id: 'ev_101_2',
+        type: 'edited',
+        actorName: 'Neha Verma',
+        actorRole: 'Agency team',
+        timestamp: '2026-12-05T04:45:00.000Z',
+        summary: 'Updated weekend shipping offer wording and scheduled for 08 Dec 2026.',
+      },
+      {
+        id: 'ev_101_3',
+        type: 'comment',
+        actorName: 'Rohan Mehta',
+        actorRole: 'Agency team',
+        timestamp: '2026-12-05T05:10:00.000Z',
+        summary: 'Added a note for review.',
+        note: 'Ready for your approval before Monday morning.',
+      },
+    ],
+    comments: [
+      {
+        id: 'cmt_101_1',
+        authorName: 'Rohan Mehta',
+        authorRole: 'Agency team',
+        createdAt: '2026-12-05T05:10:00.000Z',
+        body: 'Hi Ananya, we kept the caption short and focused on free shipping. Let us know if you want the price (₹799) added.',
+      },
+    ],
+  },
+  post_102: {
+    id: 'post_102',
+    title: 'Wholesale Catalogue Broadcast',
+    businessName: 'SpiceCraft India',
+    businessHandle: '+91 98201 44120',
+    platforms: ['WhatsApp Business'],
+    scheduledDate: '2026-12-10T04:30:00.000Z',
+    scheduledTimeIST: '10:00 AM IST',
+    caption:
+      'Namaste! Our updated December wholesale price list for restaurant and hotel partners is now ready. Reply YES to receive the PDF catalogue directly on WhatsApp.',
+    hashtags: '',
+    mediaUrl: '/src/assets/images/post_wholesale_catalog_1796541661668.jpg',
+    mediaAlt:
+      'Wholesale spice brochure surrounded by kraft spice pouches and whole spices',
+    status: 'Pending approval',
+    timeline: [
+      {
+        id: 'ev_102_1',
+        type: 'created',
+        actorName: 'Rohan Mehta',
+        actorRole: 'Agency team',
+        timestamp: '2026-12-05T07:00:00.000Z',
+        summary: 'Drafted WhatsApp Business broadcast message for HoReCa buyers.',
+      },
+    ],
+    comments: [],
+  },
+  post_103: {
+    id: 'post_103',
+    title: 'Behind the Scenes: Roasting Batch #42',
+    businessName: 'SpiceCraft India',
+    businessHandle: 'SpiceCraft India',
+    platforms: ['Facebook', 'Instagram'],
+    scheduledDate: '2026-12-12T12:00:00.000Z',
+    scheduledTimeIST: '05:30 PM IST',
+    caption:
+      'Freshly sourced Guntur chillies and whole cumin roasted in small batches for consistent aroma, natural colour, and bold flavour in every spoon.',
+    hashtags: '#BehindTheScenes #GunturChilli #SpiceCraftIndia',
+    mediaUrl: '/src/assets/images/post_roasting_batch_1796541055615.jpg',
+    mediaAlt:
+      'Roasted red Guntur chillies and whole cumin seeds cooling in a hammered brass tray',
+    status: 'Approved',
+    timeline: [
+      {
+        id: 'ev_103_1',
+        type: 'created',
+        actorName: 'Neha Verma',
+        actorRole: 'Agency team',
+        timestamp: '2026-12-03T08:00:00.000Z',
+        summary: 'Created post draft with kitchen photo.',
+      },
+      {
+        id: 'ev_103_2',
+        type: 'approved',
+        actorName: 'Ananya Sharma',
+        actorRole: 'Client',
+        timestamp: '2026-12-04T11:30:00.000Z',
+        summary: 'Approved post for scheduled publishing.',
+      },
+    ],
+    comments: [
+      {
+        id: 'cmt_103_1',
+        authorName: 'Ananya Sharma',
+        authorRole: 'Client',
+        createdAt: '2026-12-04T11:30:00.000Z',
+        body: 'Looks authentic and warm. Approved!',
+      },
+    ],
+  },
+  post_104: {
+    id: 'post_104',
+    title: 'Corporate Festive Spice Hamper Launch',
+    businessName: 'SpiceCraft India',
+    businessHandle: '@spicecraft.india',
+    platforms: ['Instagram', 'Facebook'],
+    scheduledDate: '2026-12-07T06:00:00.000Z',
+    scheduledTimeIST: '11:30 AM IST',
+    caption:
+      'Handcrafted teak gift hampers with Kashmiri saffron, green cardamom, and whole cloves—custom branding available for bulk corporate orders.',
+    hashtags: '#CorporateGifting #SpiceCraftIndia #ArtisanalSpices',
+    mediaUrl: '/src/assets/images/post_festive_hampers_1796541660814.jpg',
+    mediaAlt:
+      'Wooden spice gift box with brass ribbon alongside cardamom, cloves, and saffron jars',
+    status: 'Pending approval',
+    timeline: [
+      {
+        id: 'ev_104_1',
+        type: 'created',
+        actorName: 'Neha Verma',
+        actorRole: 'Agency team',
+        timestamp: '2026-12-05T08:00:00.000Z',
+        summary: 'Created corporate hamper showcase post for Monday morning.',
+      },
+    ],
+    comments: [],
+  },
+  post_105: {
+    id: 'post_105',
+    title: 'Winter Chai & Cardamom Blend Guide',
+    businessName: 'SpiceCraft India',
+    businessHandle: '@spicecraft.india',
+    platforms: ['Instagram'],
+    scheduledDate: '2026-12-11T13:00:00.000Z',
+    scheduledTimeIST: '06:30 PM IST',
+    caption:
+      'Pair single-origin Idukki green cardamom with crushed ginger for café-style masala chai at home. Restocked in 250g tins.',
+    hashtags: '#MasalaChai #IdukkiCardamom #SpiceCraftIndia',
+    mediaUrl: '/src/assets/images/post_spice_sampler_1796541055400.jpg',
+    mediaAlt: 'Assorted whole spices in glass jars for winter chai blends',
+    status: 'Approved',
+    timeline: [
+      {
+        id: 'ev_105_1',
+        type: 'created',
+        actorName: 'Rohan Mehta',
+        actorRole: 'Agency team',
+        timestamp: '2026-12-04T09:30:00.000Z',
+        summary: 'Created seasonal chai pairing post.',
+      },
+      {
+        id: 'ev_105_2',
+        type: 'approved',
+        actorName: 'Ananya Sharma',
+        actorRole: 'Client',
+        timestamp: '2026-12-05T06:15:00.000Z',
+        summary: 'Approved post for scheduled publishing.',
+      },
+    ],
+    comments: [],
+  },
+  post_106: {
+    id: 'post_106',
+    title: 'Mid-Month Restaurant Supply Restock',
+    businessName: 'SpiceCraft India',
+    businessHandle: 'SpiceCraft India',
+    platforms: ['Facebook'],
+    scheduledDate: '2026-12-15T05:30:00.000Z',
+    scheduledTimeIST: '11:00 AM IST',
+    caption:
+      'Direct mill pricing on 5 kg and 10 kg bulk packs for hotels and cloud kitchens across Bengaluru, Mumbai, and Pune.',
+    hashtags: '#HoReCaIndia #BulkSpices #SpiceCraftIndia',
+    mediaUrl: '/src/assets/images/post_wholesale_catalog_1796541661668.jpg',
+    mediaAlt: 'Bulk spice kraft pouches and B2B wholesale brochure',
+    status: 'Approved',
+    timeline: [
+      {
+        id: 'ev_106_1',
+        type: 'created',
+        actorName: 'Rohan Mehta',
+        actorRole: 'Agency team',
+        timestamp: '2026-12-05T10:00:00.000Z',
+        summary: 'Scheduled mid-month B2B restock reminder.',
+      },
+    ],
+    comments: [],
+  },
+};
+
+function syncDashboardPostSummary(detail: PostDetail): void {
+  const existing = mockPostsStore.find((p) => p.id === detail.id);
+  if (existing) {
+    existing.title = detail.title;
+    existing.caption = detail.caption;
+    existing.scheduledDate = detail.scheduledDate;
+    existing.scheduledTimeIST = detail.scheduledTimeIST;
+    existing.status = detail.status;
+    existing.channel = detail.platforms[0] ?? existing.channel;
+    existing.platforms = [...detail.platforms];
+  }
+
+  const calEntry = mockCalendarPostsStore.find(
+    (c) => c.linkedPostId === detail.id
+  );
+  if (calEntry) {
+    calEntry.title = detail.title;
+    calEntry.caption = detail.caption;
+    calEntry.hashtags = detail.hashtags;
+    calEntry.scheduledDateIso = detail.scheduledDate;
+    calEntry.scheduledTimeIST = detail.scheduledTimeIST;
+    // Derive YYYY-MM-DD in Asia/Kolkata (+05:30)
+    const istDate = new Date(
+      new Date(detail.scheduledDate).getTime() + 5.5 * 60 * 60 * 1000
+    );
+    const yyyy = istDate.getUTCFullYear();
+    const mm = String(istDate.getUTCMonth() + 1).padStart(2, '0');
+    const dd = String(istDate.getUTCDate()).padStart(2, '0');
+    calEntry.scheduledDateKey = `${yyyy}-${mm}-${dd}`;
+    calEntry.platforms = detail.platforms.map((p) =>
+      p === 'WhatsApp Business' ? 'WhatsApp' : p
+    );
+    calEntry.platform = calEntry.platforms[0] ?? calEntry.platform;
+    if (detail.status === 'Approved') {
+      calEntry.status = 'Scheduled';
+    } else if (detail.status === 'Published') {
+      calEntry.status = 'Published';
+    } else if (detail.status === 'Rejected') {
+      calEntry.status = 'Failed';
+    } else {
+      calEntry.status = 'Needs approval';
+    }
+  }
+}
+
+function formatTime24To12IST(time24: string): string {
+  const [hStr, mStr] = time24.split(':');
+  const h = Number(hStr);
+  const m = Number(mStr);
+  if (Number.isNaN(h) || Number.isNaN(m)) return '11:00 AM IST';
+  const suffix = h >= 12 ? 'PM' : 'AM';
+  const h12 = h % 12 === 0 ? 12 : h % 12;
+  return `${String(h12).padStart(2, '0')}:${String(m).padStart(2, '0')} ${suffix} IST`;
+}
+
+/**
+ * Placeholder for Spring Boot endpoint: GET /api/posts/:id
+ */
+export async function fetchPostDetail(
+  postId: string,
+  options?: { simulateError?: boolean; simulateNotFound?: boolean }
+): Promise<PostDetail> {
+  await delay(450);
+
+  if (options?.simulateError) {
+    throw new ApiError(
+      'Unable to load this post right now. Check your connection and retry.',
+      500,
+      'POST_LOAD_FAILED'
+    );
+  }
+
+  if (options?.simulateNotFound) {
+    throw new ApiError('This post could not be found.', 404, 'POST_NOT_FOUND');
+  }
+
+  const found = MOCK_POST_DETAILS[postId];
+  if (!found) {
+    throw new ApiError('This post could not be found.', 404, 'POST_NOT_FOUND');
+  }
+
+  return {
+    ...found,
+    platforms: [...found.platforms],
+    timeline: found.timeline.map((e) => ({ ...e })),
+    comments: found.comments.map((c) => ({ ...c })),
+  };
+}
+
+/**
+ * Placeholder for Spring Boot endpoint: POST /api/posts/:id/decision
+ */
+export async function submitPostDecision(payload: {
+  postId: string;
+  decision: 'Approved' | 'Changes requested' | 'Rejected';
+  note?: string;
+  actorName: string;
+}): Promise<PostDetail> {
+  await delay(500);
+
+  const post = MOCK_POST_DETAILS[payload.postId];
+  if (!post) {
+    throw new ApiError('Post not found.', 404, 'POST_NOT_FOUND');
+  }
+
+  const nowIso = new Date().toISOString();
+  post.status = payload.decision;
+
+  const eventType =
+    payload.decision === 'Approved'
+      ? 'approved'
+      : payload.decision === 'Changes requested'
+        ? 'changes_requested'
+        : 'rejected';
+
+  const summary =
+    payload.decision === 'Approved'
+      ? 'Approved post for scheduled publishing.'
+      : payload.decision === 'Changes requested'
+        ? 'Requested changes to this post.'
+        : 'Rejected this post.';
+
+  post.timeline.push({
+    id: `ev_${Date.now()}`,
+    type: eventType,
+    actorName: payload.actorName,
+    actorRole: 'Client',
+    timestamp: nowIso,
+    summary,
+    note: payload.note?.trim() || undefined,
+  });
+
+  if (payload.note?.trim()) {
+    post.comments.push({
+      id: `cmt_${Date.now()}`,
+      authorName: payload.actorName,
+      authorRole: 'Client',
+      createdAt: nowIso,
+      body: payload.note.trim(),
+    });
+  }
+
+  syncDashboardPostSummary(post);
+  return {
+    ...post,
+    platforms: [...post.platforms],
+    timeline: post.timeline.map((e) => ({ ...e })),
+    comments: post.comments.map((c) => ({ ...c })),
+  };
+}
+
+/**
+ * Placeholder for Spring Boot endpoint: POST /api/posts/:id/comments
+ */
+export async function addPostComment(payload: {
+  postId: string;
+  body: string;
+  authorName: string;
+  authorRole: 'Agency team' | 'Client';
+}): Promise<PostDetail> {
+  await delay(400);
+
+  const post = MOCK_POST_DETAILS[payload.postId];
+  if (!post) {
+    throw new ApiError('Post not found.', 404, 'POST_NOT_FOUND');
+  }
+
+  const nowIso = new Date().toISOString();
+  const trimmed = payload.body.trim();
+
+  post.comments.push({
+    id: `cmt_${Date.now()}`,
+    authorName: payload.authorName,
+    authorRole: payload.authorRole,
+    createdAt: nowIso,
+    body: trimmed,
+  });
+
+  post.timeline.push({
+    id: `ev_${Date.now()}_c`,
+    type: 'comment',
+    actorName: payload.authorName,
+    actorRole: payload.authorRole,
+    timestamp: nowIso,
+    summary: 'Left a comment.',
+    note: trimmed,
+  });
+
+  return {
+    ...post,
+    platforms: [...post.platforms],
+    timeline: post.timeline.map((e) => ({ ...e })),
+    comments: post.comments.map((c) => ({ ...c })),
+  };
+}
+
+/**
+ * Placeholder for Spring Boot endpoint: PUT /api/admin/posts/:id
+ */
+export async function editPostContent(payload: {
+  postId: string;
+  title: string;
+  caption: string;
+  hashtags: string;
+  platforms: PostPlatform[];
+  actorName: string;
+}): Promise<PostDetail> {
+  await delay(500);
+
+  const post = MOCK_POST_DETAILS[payload.postId];
+  if (!post) {
+    throw new ApiError('Post not found.', 404, 'POST_NOT_FOUND');
+  }
+
+  post.title = payload.title.trim();
+  post.caption = payload.caption.trim();
+  post.hashtags = payload.hashtags.trim();
+  post.platforms = [...payload.platforms];
+
+  post.timeline.push({
+    id: `ev_${Date.now()}`,
+    type: 'edited',
+    actorName: payload.actorName,
+    actorRole: 'Agency team',
+    timestamp: new Date().toISOString(),
+    summary: 'Edited post copy and target platforms.',
+  });
+
+  syncDashboardPostSummary(post);
+  return {
+    ...post,
+    platforms: [...post.platforms],
+    timeline: post.timeline.map((e) => ({ ...e })),
+    comments: post.comments.map((c) => ({ ...c })),
+  };
+}
+
+/**
+ * Placeholder for Spring Boot endpoint: POST /api/admin/posts/:id/reschedule
+ */
+export async function reschedulePost(payload: {
+  postId: string;
+  dateYMD: string;
+  time24: string;
+  actorName: string;
+}): Promise<PostDetail> {
+  await delay(450);
+
+  const post = MOCK_POST_DETAILS[payload.postId];
+  if (!post) {
+    throw new ApiError('Post not found.', 404, 'POST_NOT_FOUND');
+  }
+
+  const isoDate = new Date(`${payload.dateYMD}T${payload.time24}:00+05:30`).toISOString();
+  const formattedTime = formatTime24To12IST(payload.time24);
+
+  post.scheduledDate = isoDate;
+  post.scheduledTimeIST = formattedTime;
+
+  post.timeline.push({
+    id: `ev_${Date.now()}`,
+    type: 'rescheduled',
+    actorName: payload.actorName,
+    actorRole: 'Agency team',
+    timestamp: new Date().toISOString(),
+    summary: `Rescheduled post to ${formattedTime}.`,
+  });
+
+  syncDashboardPostSummary(post);
+  return {
+    ...post,
+    platforms: [...post.platforms],
+    timeline: post.timeline.map((e) => ({ ...e })),
+    comments: post.comments.map((c) => ({ ...c })),
+  };
+}
+
+/**
+ * Placeholder for Spring Boot endpoint: POST /api/admin/posts/:id/publish-now
+ */
+export async function publishPostNow(payload: {
+  postId: string;
+  actorName: string;
+}): Promise<PostDetail> {
+  await delay(650);
+
+  const post = MOCK_POST_DETAILS[payload.postId];
+  if (!post) {
+    throw new ApiError('Post not found.', 404, 'POST_NOT_FOUND');
+  }
+
+  const nowIso = new Date().toISOString();
+  post.status = 'Published';
+  post.scheduledDate = nowIso;
+  post.scheduledTimeIST = formatTimeIST(nowIso);
+
+  post.timeline.push({
+    id: `ev_${Date.now()}`,
+    type: 'published',
+    actorName: payload.actorName,
+    actorRole: 'Agency team',
+    timestamp: nowIso,
+    summary: `Published immediately to ${post.platforms.join(', ')}.`,
+  });
+
+  syncDashboardPostSummary(post);
+  return {
+    ...post,
+    platforms: [...post.platforms],
+    timeline: post.timeline.map((e) => ({ ...e })),
+    comments: post.comments.map((c) => ({ ...c })),
+  };
+}
+
+/**
+ * Placeholder for Spring Boot endpoint: GET /api/onboarding/checklist
+ */
+export async function fetchOnboardingChecklist(options?: {
+  scenario?: 'live' | 'all_done' | 'incomplete' | 'empty' | 'error';
+}): Promise<OnboardingChecklistState> {
+  await delay(450);
+
+  if (options?.scenario === 'error') {
+    throw new ApiError(
+      'Unable to load your setup checklist right now. Please retry.',
+      500,
+      'CHECKLIST_LOAD_FAILED'
+    );
+  }
+
+  let profileDone = false;
+  let socialDone = false;
+  let whatsappDone = false;
+  let prefsDone = false;
+  let whatsappStatusText = 'Optional · Not connected';
+
+  if (options?.scenario === 'all_done') {
+    profileDone = true;
+    socialDone = true;
+    whatsappDone = false;
+    prefsDone = true;
+    whatsappStatusText = 'Optional · Not connected yet';
+  } else if (options?.scenario === 'incomplete') {
+    profileDone = true;
+    socialDone = false;
+    whatsappDone = false;
+    prefsDone = false;
+  } else if (options?.scenario === 'empty') {
+    profileDone = false;
+    socialDone = false;
+    whatsappDone = false;
+    prefsDone = false;
+  } else {
+    // Live inspection across local state / saved drafts
+    const draftProfile = loadBusinessProfileDraft();
+    profileDone = Boolean(
+      draftProfile &&
+        draftProfile.businessName.trim() &&
+        draftProfile.industry &&
+        draftProfile.cityAndState.trim() &&
+        draftProfile.brandVoices.length > 0 &&
+        draftProfile.aboutBusiness.trim()
+    );
+
+    socialDone = mockSocialAccountsStore.facebookStatus === 'Connected';
+
+    if (mockWhatsAppStore.status === 'Approved') {
+      whatsappDone = true;
+      whatsappStatusText = 'Optional · Approved';
+    } else if (mockWhatsAppStore.status === 'Verification pending') {
+      whatsappDone = true;
+      whatsappStatusText = 'Optional · Verification pending';
+    } else if (mockWhatsAppStore.status === 'Rejected') {
+      whatsappDone = false;
+      whatsappStatusText = 'Optional · Needs attention';
+    } else {
+      whatsappDone = false;
+      whatsappStatusText = 'Optional · Not connected';
+    }
+
+    try {
+      const rawPrefs = localStorage.getItem(POSTING_PREFS_KEY);
+      if (rawPrefs) {
+        const parsed = JSON.parse(rawPrefs) as PostingPreferencesPayload;
+        prefsDone =
+          parsed.daysOfWeek.length > 0 &&
+          parsed.postingTimes.length > 0 &&
+          parsed.languages.length > 0;
+      }
+    } catch {
+      prefsDone = false;
+    }
+  }
+
+  const items: OnboardingChecklistItem[] = [
+    {
+      id: 'business_profile',
+      title: 'Business profile',
+      description:
+        'Add your business name, industry, city, logo, brand colours, and voice.',
+      optional: false,
+      completed: profileDone,
+      statusLabel: profileDone ? 'Completed' : 'To do',
+      actionLabel: profileDone ? 'Edit profile' : 'Complete profile',
+      route: '/onboarding/business-profile',
+    },
+    {
+      id: 'social_accounts',
+      title: 'Social accounts connected',
+      description:
+        'Link your Facebook Page and Instagram Business account via Meta.',
+      optional: false,
+      completed: socialDone,
+      statusLabel: socialDone ? 'Completed' : 'To do',
+      actionLabel: socialDone ? 'Manage accounts' : 'Connect accounts',
+      route: '/onboarding/social-accounts',
+    },
+    {
+      id: 'whatsapp',
+      title: 'WhatsApp connected (optional)',
+      description:
+        'Verify your +91 WhatsApp Business number for broadcasts and customer replies.',
+      optional: true,
+      completed: whatsappDone,
+      statusLabel: whatsappStatusText,
+      actionLabel: whatsappDone ? 'Check status' : 'Connect WhatsApp',
+      route: '/onboarding/whatsapp',
+    },
+    {
+      id: 'posting_preferences',
+      title: 'Posting preferences set',
+      description:
+        'Choose your posting days, IST time slots, languages, and weekly volume.',
+      optional: false,
+      completed: prefsDone,
+      statusLabel: prefsDone ? 'Completed' : 'To do',
+      actionLabel: prefsDone ? 'Edit preferences' : 'Set preferences',
+      route: '/onboarding/posting-preferences',
+    },
+  ];
+
+  const requiredItems = items.filter((item) => !item.optional);
+  const requiredCompletedCount = requiredItems.filter(
+    (item) => item.completed
+  ).length;
+  const requiredTotalCount = requiredItems.length;
+  const progressPercent = Math.round(
+    (requiredCompletedCount / requiredTotalCount) * 100
+  );
+
+  return {
+    items,
+    requiredCompletedCount,
+    requiredTotalCount,
+    allRequiredComplete: requiredCompletedCount === requiredTotalCount,
+    progressPercent,
+  };
+}
+
+export type CalendarPlatform = 'Facebook' | 'Instagram' | 'WhatsApp';
+
+export type CalendarPostStatus =
+  | 'Draft'
+  | 'Scheduled'
+  | 'Published'
+  | 'Failed'
+  | 'Needs approval';
+
+export interface CalendarPostItem {
+  id: string;
+  linkedPostId?: string;
+  title: string;
+  platform: CalendarPlatform;
+  platforms: CalendarPlatform[];
+  scheduledDateKey: string; // YYYY-MM-DD in Asia/Kolkata
+  scheduledDateIso: string;
+  scheduledTimeIST: string;
+  scheduledTime24: string; // HH:mm
+  caption: string;
+  hashtags: string;
+  status: CalendarPostStatus;
+  mediaUrl: string | null;
+  mediaAlt: string;
+  failureReason?: string;
+}
+
+let mockCalendarPostsStore: CalendarPostItem[] = [
+  {
+    id: 'cal_201',
+    title: 'November Customer Testimonial Reel',
+    platform: 'Instagram',
+    platforms: ['Instagram', 'Facebook'],
+    scheduledDateKey: '2026-12-02',
+    scheduledDateIso: '2026-12-02T05:30:00.000Z',
+    scheduledTimeIST: '11:00 AM IST',
+    scheduledTime24: '11:00',
+    caption:
+      'Hear why Chef Vikram at Dakshin Bistro switched to SpiceCraft whole spices for consistent aroma across 3 kitchen locations.',
+    hashtags: '#SpiceCraftIndia #ChefApproved #IndianKitchens',
+    status: 'Published',
+    mediaUrl: '/src/assets/images/post_roasting_batch_1796541055615.jpg',
+    mediaAlt: 'Roasted red Guntur chillies and whole cumin seeds in brass tray',
+  },
+  {
+    id: 'cal_202',
+    title: 'Monthly Stockist Reminder Broadcast',
+    platform: 'WhatsApp',
+    platforms: ['WhatsApp'],
+    scheduledDateKey: '2026-12-04',
+    scheduledDateIso: '2026-12-04T04:30:00.000Z',
+    scheduledTimeIST: '10:00 AM IST',
+    scheduledTime24: '10:00',
+    caption:
+      'December dispatches from our Kochi facility are now open. Reply ORDER to lock in your weekly spice crate.',
+    hashtags: '',
+    status: 'Published',
+    mediaUrl: '/src/assets/images/post_wholesale_catalog_1796541661668.jpg',
+    mediaAlt: 'Wholesale spice brochure with kraft spice pouches',
+  },
+  {
+    id: 'cal_203',
+    title: 'Weekend Story Poll: Favourite Masala',
+    platform: 'Instagram',
+    platforms: ['Instagram'],
+    scheduledDateKey: '2026-12-05',
+    scheduledDateIso: '2026-12-05T13:00:00.000Z',
+    scheduledTimeIST: '06:30 PM IST',
+    scheduledTime24: '18:30',
+    caption:
+      'Which blend goes into your Sunday curry—Malabar Garam Masala or Guntur Chilli? Vote in our Instagram poll.',
+    hashtags: '#SundayCooking #SpiceCraftIndia',
+    status: 'Failed',
+    mediaUrl: '/src/assets/images/post_spice_sampler_1796541055400.jpg',
+    mediaAlt: 'Five glass spice jars arranged on a stone surface',
+    failureReason:
+      'Meta publishing token expired before 06:30 PM IST. Reconnect Instagram under Accounts and reschedule.',
+  },
+  {
+    id: 'cal_104',
+    linkedPostId: 'post_104',
+    title: 'Corporate Festive Spice Hamper Launch',
+    platform: 'Instagram',
+    platforms: ['Instagram', 'Facebook'],
+    scheduledDateKey: '2026-12-07',
+    scheduledDateIso: '2026-12-07T06:00:00.000Z',
+    scheduledTimeIST: '11:30 AM IST',
+    scheduledTime24: '11:30',
+    caption:
+      'Handcrafted teak gift hampers with Kashmiri saffron, green cardamom, and whole cloves—custom branding available for bulk corporate orders.',
+    hashtags: '#CorporateGifting #SpiceCraftIndia #ArtisanalSpices',
+    status: 'Needs approval',
+    mediaUrl: '/src/assets/images/post_festive_hampers_1796541660814.jpg',
+    mediaAlt:
+      'Wooden spice gift box with brass ribbon alongside cardamom, cloves, and saffron jars',
+  },
+  {
+    id: 'cal_101',
+    linkedPostId: 'post_101',
+    title: 'Weekend Masala Sampler Offer',
+    platform: 'Instagram',
+    platforms: ['Instagram', 'Facebook'],
+    scheduledDateKey: '2026-12-08',
+    scheduledDateIso: '2026-12-08T05:30:00.000Z',
+    scheduledTimeIST: '11:00 AM IST',
+    scheduledTime24: '11:00',
+    caption:
+      'Order our 5-pack stone-ground spice box this weekend and get free shipping across India. Freshly packed in small batches in Kochi.',
+    hashtags: '#SpiceCraftIndia #IndianSpices #ArtisanalKitchen',
+    status: 'Needs approval',
+    mediaUrl: '/src/assets/images/post_spice_sampler_1796541055400.jpg',
+    mediaAlt: 'Five glass spice jars arranged on a stone surface',
+  },
+  {
+    id: 'cal_204',
+    title: 'Direct Mill Pricing Carousel Ideas',
+    platform: 'Facebook',
+    platforms: ['Facebook'],
+    scheduledDateKey: '2026-12-09',
+    scheduledDateIso: '2026-12-09T09:30:00.000Z',
+    scheduledTimeIST: '03:00 PM IST',
+    scheduledTime24: '15:00',
+    caption:
+      'Rough draft comparing 1 kg vs 5 kg catering packs for Bengaluru restaurants. Waiting on final INR pricing sheet.',
+    hashtags: '#HoReCaIndia #SpiceCraftIndia',
+    status: 'Draft',
+    mediaUrl: null,
+    mediaAlt: 'Draft post without media attached yet',
+  },
+  {
+    id: 'cal_102',
+    linkedPostId: 'post_102',
+    title: 'Wholesale Catalogue Broadcast',
+    platform: 'WhatsApp',
+    platforms: ['WhatsApp'],
+    scheduledDateKey: '2026-12-10',
+    scheduledDateIso: '2026-12-10T04:30:00.000Z',
+    scheduledTimeIST: '10:00 AM IST',
+    scheduledTime24: '10:00',
+    caption:
+      'Updated December wholesale price list for HoReCa partners is now ready. Reply YES to receive the PDF catalogue directly on WhatsApp.',
+    hashtags: '',
+    status: 'Needs approval',
+    mediaUrl: '/src/assets/images/post_wholesale_catalog_1796541661668.jpg',
+    mediaAlt:
+      'Wholesale spice brochure surrounded by kraft spice pouches and whole spices',
+  },
+  {
+    id: 'cal_105',
+    linkedPostId: 'post_105',
+    title: 'Winter Chai & Cardamom Blend Guide',
+    platform: 'Instagram',
+    platforms: ['Instagram'],
+    scheduledDateKey: '2026-12-11',
+    scheduledDateIso: '2026-12-11T13:00:00.000Z',
+    scheduledTimeIST: '06:30 PM IST',
+    scheduledTime24: '18:30',
+    caption:
+      'Pair single-origin Idukki green cardamom with crushed ginger for café-style masala chai at home. Restocked in 250g tins.',
+    hashtags: '#MasalaChai #IdukkiCardamom #SpiceCraftIndia',
+    status: 'Scheduled',
+    mediaUrl: '/src/assets/images/post_spice_sampler_1796541055400.jpg',
+    mediaAlt: 'Assorted whole spices in glass jars for winter chai blends',
+  },
+  {
+    id: 'cal_103',
+    linkedPostId: 'post_103',
+    title: 'Behind the Scenes: Roasting Batch #42',
+    platform: 'Facebook',
+    platforms: ['Facebook', 'Instagram'],
+    scheduledDateKey: '2026-12-12',
+    scheduledDateIso: '2026-12-12T12:00:00.000Z',
+    scheduledTimeIST: '05:30 PM IST',
+    scheduledTime24: '17:30',
+    caption:
+      'Freshly sourced Guntur chillies and whole cumin roasted in small batches for consistent aroma and colour.',
+    hashtags: '#BehindTheScenes #GunturChilli #SpiceCraftIndia',
+    status: 'Scheduled',
+    mediaUrl: '/src/assets/images/post_roasting_batch_1796541055615.jpg',
+    mediaAlt:
+      'Roasted red Guntur chillies and whole cumin seeds cooling in a hammered brass tray',
+  },
+  {
+    id: 'cal_106',
+    linkedPostId: 'post_106',
+    title: 'Mid-Month Restaurant Supply Restock',
+    platform: 'Facebook',
+    platforms: ['Facebook'],
+    scheduledDateKey: '2026-12-15',
+    scheduledDateIso: '2026-12-15T05:30:00.000Z',
+    scheduledTimeIST: '11:00 AM IST',
+    scheduledTime24: '11:00',
+    caption:
+      'Direct mill pricing on 5 kg and 10 kg bulk packs for hotels and cloud kitchens across Bengaluru, Mumbai, and Pune.',
+    hashtags: '#HoReCaIndia #BulkSpices #SpiceCraftIndia',
+    status: 'Scheduled',
+    mediaUrl: '/src/assets/images/post_wholesale_catalog_1796541661668.jpg',
+    mediaAlt: 'Bulk spice kraft pouches and B2B wholesale brochure',
+  },
+  {
+    id: 'cal_205',
+    title: 'Year-End Corporate Gift Pre-Booking',
+    platform: 'WhatsApp',
+    platforms: ['WhatsApp'],
+    scheduledDateKey: '2026-12-18',
+    scheduledDateIso: '2026-12-18T05:00:00.000Z',
+    scheduledTimeIST: '10:30 AM IST',
+    scheduledTime24: '10:30',
+    caption:
+      'Draft broadcast offering early-bird discounts on orders above 25 wooden spice hampers.',
+    hashtags: '',
+    status: 'Draft',
+    mediaUrl: '/src/assets/images/post_festive_hampers_1796541660814.jpg',
+    mediaAlt: 'Wooden spice gift hamper box',
+  },
+  {
+    id: 'cal_206',
+    title: 'Christmas Plum Cake Spice Mix Recipe',
+    platform: 'Instagram',
+    platforms: ['Instagram', 'Facebook'],
+    scheduledDateKey: '2026-12-22',
+    scheduledDateIso: '2026-12-22T06:30:00.000Z',
+    scheduledTimeIST: '12:00 PM IST',
+    scheduledTime24: '12:00',
+    caption:
+      'Warm cinnamon, nutmeg, cloves, and star anise freshly ground for holiday baking. Shop our festive baking bundle.',
+    hashtags: '#HolidayBaking #CeylonCinnamon #SpiceCraftIndia',
+    status: 'Scheduled',
+    mediaUrl: '/src/assets/images/post_spice_sampler_1796541055400.jpg',
+    mediaAlt: 'Spices arranged on stone surface',
+  },
+];
+
+/**
+ * Placeholder for Spring Boot endpoint: GET /api/calendar/posts
+ */
+export async function fetchCalendarPosts(options?: {
+  simulateEmpty?: boolean;
+  simulateError?: boolean;
+}): Promise<CalendarPostItem[]> {
+  await delay(450);
+
+  if (options?.simulateError) {
+    throw new ApiError(
+      'Unable to load your content calendar right now. Please retry.',
+      500,
+      'CALENDAR_LOAD_FAILED'
+    );
+  }
+
+  if (options?.simulateEmpty) {
+    return [];
+  }
+
+  return mockCalendarPostsStore
+    .map((item) => ({ ...item, platforms: [...item.platforms] }))
+    .sort(
+      (a, b) =>
+        new Date(a.scheduledDateIso).getTime() -
+        new Date(b.scheduledDateIso).getTime()
+    );
+}
+
+/**
+ * Placeholder for Spring Boot endpoint: PATCH /api/calendar/posts/:id/reschedule
+ */
+export async function rescheduleCalendarPost(payload: {
+  postId: string;
+  newDateKey: string; // YYYY-MM-DD
+  newTime24?: string;
+}): Promise<CalendarPostItem> {
+  await delay(400);
+
+  const item = mockCalendarPostsStore.find((p) => p.id === payload.postId);
+  if (!item) {
+    throw new ApiError('Post not found.', 404, 'POST_NOT_FOUND');
+  }
+
+  const time24 = payload.newTime24 || item.scheduledTime24 || '11:00';
+  const newIso = new Date(`${payload.newDateKey}T${time24}:00+05:30`).toISOString();
+  const formattedTimeIST = formatTime24To12IST(time24);
+
+  item.scheduledDateKey = payload.newDateKey;
+  item.scheduledDateIso = newIso;
+  item.scheduledTime24 = time24;
+  item.scheduledTimeIST = formattedTimeIST;
+
+  if (item.status === 'Failed') {
+    item.status = 'Scheduled';
+    item.failureReason = undefined;
+  }
+
+  // Keep linked post store in sync when applicable
+  if (item.linkedPostId) {
+    const dashPost = mockPostsStore.find((p) => p.id === item.linkedPostId);
+    if (dashPost) {
+      dashPost.scheduledDate = newIso;
+      dashPost.scheduledTimeIST = formattedTimeIST;
+    }
+    const detail = MOCK_POST_DETAILS[item.linkedPostId];
+    if (detail) {
+      detail.scheduledDate = newIso;
+      detail.scheduledTimeIST = formattedTimeIST;
+      detail.timeline.push({
+        id: `ev_${Date.now()}`,
+        type: 'rescheduled',
+        actorName: 'Ananya Sharma',
+        actorRole: 'Client',
+        timestamp: new Date().toISOString(),
+        summary: `Rescheduled from content calendar to ${payload.newDateKey} at ${formattedTimeIST}.`,
+      });
+    }
+  }
+
+  return { ...item, platforms: [...item.platforms] };
+}
+
+/**
+ * Placeholder for Spring Boot endpoint: POST /api/calendar/posts/:id/approve
+ */
+export async function approveCalendarPost(
+  postId: string
+): Promise<CalendarPostItem> {
+  await delay(350);
+
+  const item = mockCalendarPostsStore.find((p) => p.id === postId);
+  if (!item) {
+    throw new ApiError('Post not found.', 404, 'POST_NOT_FOUND');
+  }
+
+  item.status = 'Scheduled';
+
+  if (item.linkedPostId) {
+    const dashPost = mockPostsStore.find((p) => p.id === item.linkedPostId);
+    if (dashPost) {
+      dashPost.status = 'Approved';
+    }
+    const detail = MOCK_POST_DETAILS[item.linkedPostId];
+    if (detail) {
+      detail.status = 'Approved';
+      detail.timeline.push({
+        id: `ev_${Date.now()}`,
+        type: 'approved',
+        actorName: 'Ananya Sharma',
+        actorRole: 'Client',
+        timestamp: new Date().toISOString(),
+        summary: 'Approved post from content calendar.',
+      });
+    }
+  }
+
+  return { ...item, platforms: [...item.platforms] };
+}
+
+/**
+ * Placeholder for Spring Boot endpoint: POST /api/calendar/posts
+ */
+export async function createCalendarPost(payload: {
+  title: string;
+  platform: CalendarPlatform;
+  status: 'Draft' | 'Needs approval' | 'Scheduled';
+  dateKey: string;
+  time24: string;
+  caption: string;
+}): Promise<CalendarPostItem> {
+  await delay(450);
+
+  const iso = new Date(`${payload.dateKey}T${payload.time24}:00+05:30`).toISOString();
+  const formattedTimeIST = formatTime24To12IST(payload.time24);
+  const id = `cal_${Date.now()}`;
+  const postId = `post_${Date.now()}`;
+
+  const defaultMedia =
+    payload.platform === 'WhatsApp'
+      ? '/src/assets/images/post_wholesale_catalog_1796541661668.jpg'
+      : '/src/assets/images/post_festive_hampers_1796541660814.jpg';
+
+  const mappedPostPlatform: PostPlatform =
+    payload.platform === 'WhatsApp' ? 'WhatsApp Business' : payload.platform;
+
+  const newItem: CalendarPostItem = {
+    id,
+    linkedPostId: postId,
+    title: payload.title.trim(),
+    platform: payload.platform,
+    platforms: [payload.platform],
+    scheduledDateKey: payload.dateKey,
+    scheduledDateIso: iso,
+    scheduledTimeIST: formattedTimeIST,
+    scheduledTime24: payload.time24,
+    caption: payload.caption.trim(),
+    hashtags: '#SpiceCraftIndia',
+    status: payload.status,
+    mediaUrl: payload.status === 'Draft' ? null : defaultMedia,
+    mediaAlt: `${payload.title.trim()} preview`,
+  };
+
+  mockCalendarPostsStore = [...mockCalendarPostsStore, newItem];
+
+  mockPostsStore = [
+    ...mockPostsStore,
+    {
+      id: postId,
+      title: newItem.title,
+      channel: mappedPostPlatform,
+      platforms: [mappedPostPlatform],
+      scheduledDate: iso,
+      scheduledTimeIST: formattedTimeIST,
+      caption: newItem.caption,
+      status:
+        payload.status === 'Scheduled' ? 'Approved' : 'Pending approval',
+      thumbnailUrl: newItem.mediaUrl,
+      thumbnailAlt: newItem.mediaAlt,
+    },
+  ];
+
+  MOCK_POST_DETAILS[postId] = {
+    id: postId,
+    title: newItem.title,
+    businessName: 'SpiceCraft India',
+    businessHandle:
+      payload.platform === 'WhatsApp'
+        ? '+91 98201 44120'
+        : '@spicecraft.india',
+    platforms: [mappedPostPlatform],
+    scheduledDate: iso,
+    scheduledTimeIST: formattedTimeIST,
+    caption: newItem.caption,
+    hashtags: newItem.hashtags,
+    mediaUrl: newItem.mediaUrl,
+    mediaAlt: newItem.mediaAlt,
+    status: payload.status === 'Scheduled' ? 'Approved' : 'Pending approval',
+    timeline: [
+      {
+        id: `ev_${Date.now()}`,
+        type: 'created',
+        actorName: 'Ananya Sharma',
+        actorRole: 'Client',
+        timestamp: new Date().toISOString(),
+        summary: 'Created post from the content calendar.',
+      },
+    ],
+    comments: [],
+  };
+
+  return { ...newItem, platforms: [...newItem.platforms] };
+}
+
+export interface CreatePostContext {
+  businessName: string;
+  instagramHandle: string;
+  facebookPageName: string;
+  suggestedHashtags: string[];
+  defaultDateKey: string;
+  defaultTime24: string;
+}
+
+export interface GeneratedAiImageResult {
+  url: string;
+  alt: string;
+  promptUsed: string;
+}
+
+export interface CreateFullPostPayload {
+  platforms: ('Facebook' | 'Instagram')[];
+  caption: string;
+  hashtags: string[];
+  images: { id: string; url: string; alt: string }[];
+  action: 'draft' | 'request_approval' | 'schedule';
+  dateKey: string;
+  time24: string;
+}
+
+export interface CreateFullPostResult {
+  postId: string;
+  calendarId: string;
+  status: CalendarPostStatus;
+  scheduledDateKey: string;
+  scheduledTimeIST: string;
+}
+
+/**
+ * Placeholder for Spring Boot endpoint: GET /api/posts/composer-context
+ */
+export async function fetchCreatePostContext(options?: {
+  simulateError?: boolean;
+}): Promise<CreatePostContext> {
+  await delay(400);
+
+  if (options?.simulateError) {
+    throw new ApiError(
+      'Unable to load your connected social accounts and hashtag suggestions. Please retry.',
+      500,
+      'COMPOSER_CONTEXT_FAILED'
+    );
+  }
+
+  return {
+    businessName: 'SpiceCraft India',
+    instagramHandle: '@spicecraft.india',
+    facebookPageName: 'SpiceCraft India',
+    suggestedHashtags: [
+      '#SpiceCraftIndia',
+      '#IndianSpices',
+      '#SmallBatch',
+      '#ArtisanalKitchen',
+      '#FestiveGifting',
+      '#HoReCaIndia',
+      '#MadeInIndia',
+      '#KochiSpices',
+    ],
+    defaultDateKey: '2026-12-09',
+    defaultTime24: '11:00',
+  };
+}
+
+/**
+ * Placeholder for Spring Boot endpoint: POST /api/media/generate-ai-image
+ */
+export async function generateAiPostImage(
+  prompt: string,
+  options?: { simulateError?: boolean }
+): Promise<GeneratedAiImageResult> {
+  await delay(950);
+
+  const trimmed = prompt.trim();
+  if (!trimmed) {
+    throw new ApiError(
+      'Describe the image you want to generate before clicking Generate.',
+      400,
+      'EMPTY_PROMPT'
+    );
+  }
+
+  if (options?.simulateError) {
+    throw new ApiError(
+      'Image generation timed out. Please shorten your prompt and try again.',
+      502,
+      'AI_IMAGE_FAILED'
+    );
+  }
+
+  const lower = trimmed.toLowerCase();
+  let url = '/src/assets/images/post_festive_hampers_1796541660814.jpg';
+  if (
+    lower.includes('roast') ||
+    lower.includes('chilli') ||
+    lower.includes('brass') ||
+    lower.includes('kitchen')
+  ) {
+    url = '/src/assets/images/post_roasting_batch_1796541055615.jpg';
+  } else if (
+    lower.includes('wholesale') ||
+    lower.includes('pouch') ||
+    lower.includes('bulk') ||
+    lower.includes('brochure') ||
+    lower.includes('catalogue')
+  ) {
+    url = '/src/assets/images/post_wholesale_catalog_1796541661668.jpg';
+  } else if (
+    lower.includes('jar') ||
+    lower.includes('sampler') ||
+    lower.includes('masala') ||
+    lower.includes('chai') ||
+    lower.includes('turmeric')
+  ) {
+    url = '/src/assets/images/post_spice_sampler_1796541055400.jpg';
+  }
+
+  return {
+    url,
+    alt: `AI-generated studio visual: ${trimmed}`,
+    promptUsed: trimmed,
+  };
+}
+
+/**
+ * Placeholder for Spring Boot endpoint: POST /api/posts
+ */
+export async function submitCreatedPost(
+  payload: CreateFullPostPayload
+): Promise<CreateFullPostResult> {
+  await delay(550);
+
+  const dateKey = payload.dateKey || '2026-12-09';
+  const time24 = payload.time24 || '11:00';
+  const iso = new Date(`${dateKey}T${time24}:00+05:30`).toISOString();
+  const formattedTimeIST = formatTime24To12IST(time24);
+
+  const calendarId = `cal_${Date.now()}`;
+  const postId = `post_${Date.now()}`;
+
+  const firstLine =
+    payload.caption
+      .trim()
+      .split('\n')[0]
+      ?.slice(0, 56)
+      .trim() || 'Untitled social post';
+
+  const calendarStatus: CalendarPostStatus =
+    payload.action === 'draft'
+      ? 'Draft'
+      : payload.action === 'schedule'
+        ? 'Scheduled'
+        : 'Needs approval';
+
+  const postStatus: PostStatus =
+    payload.action === 'schedule' ? 'Approved' : 'Pending approval';
+
+  const primaryImage = payload.images[0] ?? null;
+  const hashtagsJoined = payload.hashtags.join(' ');
+  const primaryPlatform: CalendarPlatform =
+    payload.platforms[0] ?? 'Instagram';
+
+  const newCalItem: CalendarPostItem = {
+    id: calendarId,
+    linkedPostId: postId,
+    title: firstLine,
+    platform: primaryPlatform,
+    platforms: [...payload.platforms],
+    scheduledDateKey: dateKey,
+    scheduledDateIso: iso,
+    scheduledTimeIST: formattedTimeIST,
+    scheduledTime24: time24,
+    caption: payload.caption.trim(),
+    hashtags: hashtagsJoined,
+    status: calendarStatus,
+    mediaUrl: primaryImage?.url ?? null,
+    mediaAlt: primaryImage?.alt ?? `${firstLine} preview`,
+  };
+
+  mockCalendarPostsStore = [...mockCalendarPostsStore, newCalItem];
+
+  const mappedPlatforms: PostPlatform[] = [...payload.platforms];
+  if (payload.action !== 'draft') {
+    mockPostsStore = [
+      ...mockPostsStore,
+      {
+        id: postId,
+        title: firstLine,
+        channel: mappedPlatforms[0] ?? 'Instagram',
+        platforms: mappedPlatforms,
+        scheduledDate: iso,
+        scheduledTimeIST: formattedTimeIST,
+        caption: payload.caption.trim(),
+        status: postStatus,
+        thumbnailUrl: primaryImage?.url ?? null,
+        thumbnailAlt: primaryImage?.alt ?? `${firstLine} preview`,
+      },
+    ];
+  }
+
+  MOCK_POST_DETAILS[postId] = {
+    id: postId,
+    title: firstLine,
+    businessName: 'SpiceCraft India',
+    businessHandle: '@spicecraft.india',
+    platforms: mappedPlatforms,
+    scheduledDate: iso,
+    scheduledTimeIST: formattedTimeIST,
+    caption: payload.caption.trim(),
+    hashtags: hashtagsJoined,
+    mediaUrl: primaryImage?.url ?? null,
+    mediaAlt: primaryImage?.alt ?? `${firstLine} preview`,
+    status: postStatus,
+    timeline: [
+      {
+        id: `ev_${Date.now()}`,
+        type: 'created',
+        actorName: 'Ananya Sharma',
+        actorRole: 'Client',
+        timestamp: new Date().toISOString(),
+        summary:
+          payload.action === 'draft'
+            ? 'Saved post as draft.'
+            : payload.action === 'schedule'
+              ? `Scheduled post for ${dateKey} at ${formattedTimeIST}.`
+              : 'Submitted post for approval.',
+      },
+    ],
+    comments: [],
+  };
+
+  return {
+    postId,
+    calendarId,
+    status: calendarStatus,
+    scheduledDateKey: dateKey,
+    scheduledTimeIST: formattedTimeIST,
+  };
+}
+
+export type MediaItemType = 'image' | 'video' | 'ai-generated';
+
+export interface MediaLibraryItem {
+  id: string;
+  filename: string;
+  type: MediaItemType;
+  sizeBytes: number;
+  sizeLabel: string;
+  uploadedAt: string; // ISO string
+  uploadedDateKey: string; // YYYY-MM-DD in Asia/Kolkata
+  url: string;
+  thumbnailUrl: string;
+  alt: string;
+  dimensions?: string;
+  duration?: string;
+}
+
+export interface MediaLibraryResponse {
+  items: MediaLibraryItem[];
+  storageUsedBytes: number;
+  storageQuotaBytes: number;
+}
+
+const STORAGE_QUOTA_BYTES = 5 * 1000 * 1000 * 1000; // 5 GB
+const BASE_ARCHIVE_VIDEO_BYTES = 1_128_000_000; // Archived raw campaign footage included in account usage
+
+function formatBytesCompact(bytes: number): string {
+  if (bytes >= 1_000_000_000) {
+    return `${(bytes / 1_000_000_000).toFixed(1)} GB`;
+  }
+  if (bytes >= 1_000_000) {
+    return `${(bytes / 1_000_000).toFixed(1)} MB`;
+  }
+  if (bytes >= 1_000) {
+    return `${Math.round(bytes / 1_000)} KB`;
+  }
+  return `${bytes} B`;
+}
+
+let mockMediaLibraryStore: MediaLibraryItem[] = [
+  {
+    id: 'med_01',
+    filename: 'festive-wooden-hamper-hero.jpg',
+    type: 'image',
+    sizeBytes: 3_400_000,
+    sizeLabel: '3.4 MB',
+    uploadedAt: '2026-12-05T08:30:00.000Z',
+    uploadedDateKey: '2026-12-05',
+    url: '/src/assets/images/post_festive_hampers_1796541660814.jpg',
+    thumbnailUrl: '/src/assets/images/post_festive_hampers_1796541660814.jpg',
+    alt: 'Wooden spice gift box with brass ribbon and glass jars of cardamom, cloves, and saffron',
+    dimensions: '1600 × 1200 px',
+  },
+  {
+    id: 'med_02',
+    filename: 'roasting-batch-42-reel.mp4',
+    type: 'video',
+    sizeBytes: 28_600_000,
+    sizeLabel: '28.6 MB',
+    uploadedAt: '2026-12-04T11:15:00.000Z',
+    uploadedDateKey: '2026-12-04',
+    url: '/src/assets/images/post_roasting_batch_1796541055615.jpg',
+    thumbnailUrl: '/src/assets/images/post_roasting_batch_1796541055615.jpg',
+    alt: 'Video frame of roasted Guntur chillies and whole cumin cooling in a hammered brass tray',
+    dimensions: '1080 × 1920 px',
+    duration: '0:24',
+  },
+  {
+    id: 'med_03',
+    filename: 'ai-stone-ground-sampler-concept.jpg',
+    type: 'ai-generated',
+    sizeBytes: 2_100_000,
+    sizeLabel: '2.1 MB',
+    uploadedAt: '2026-12-03T06:45:00.000Z',
+    uploadedDateKey: '2026-12-03',
+    url: '/src/assets/images/post_spice_sampler_1796541055400.jpg',
+    thumbnailUrl: '/src/assets/images/post_spice_sampler_1796541055400.jpg',
+    alt: 'AI-generated visual of five glass spice jars on dark stone',
+    dimensions: '1400 × 1050 px',
+  },
+  {
+    id: 'med_04',
+    filename: 'december-horeca-brochure-flatlay.jpg',
+    type: 'image',
+    sizeBytes: 4_200_000,
+    sizeLabel: '4.2 MB',
+    uploadedAt: '2026-12-01T09:20:00.000Z',
+    uploadedDateKey: '2026-12-01',
+    url: '/src/assets/images/post_wholesale_catalog_1796541661668.jpg',
+    thumbnailUrl: '/src/assets/images/post_wholesale_catalog_1796541661668.jpg',
+    alt: 'Overhead flat-lay of wholesale spice brochure and kraft spice pouches',
+    dimensions: '1600 × 1200 px',
+  },
+  {
+    id: 'med_05',
+    filename: 'kochi-spice-mill-walkthrough.mp4',
+    type: 'video',
+    sizeBytes: 31_400_000,
+    sizeLabel: '31.4 MB',
+    uploadedAt: '2026-11-26T07:10:00.000Z',
+    uploadedDateKey: '2026-11-26',
+    url: '/src/assets/images/post_spice_sampler_1796541055400.jpg',
+    thumbnailUrl: '/src/assets/images/post_spice_sampler_1796541055400.jpg',
+    alt: 'Video frame from Kochi spice mill sorting and packing tour',
+    dimensions: '1920 × 1080 px',
+    duration: '0:42',
+  },
+  {
+    id: 'med_06',
+    filename: 'ai-diwali-corporate-gift-banner.jpg',
+    type: 'ai-generated',
+    sizeBytes: 2_300_000,
+    sizeLabel: '2.3 MB',
+    uploadedAt: '2026-11-19T12:00:00.000Z',
+    uploadedDateKey: '2026-11-19',
+    url: '/src/assets/images/post_festive_hampers_1796541660814.jpg',
+    thumbnailUrl: '/src/assets/images/post_festive_hampers_1796541660814.jpg',
+    alt: 'AI-generated corporate gifting box studio composition',
+    dimensions: '1600 × 1200 px',
+  },
+];
+
+function computeStorageUsedBytes(items: MediaLibraryItem[]): number {
+  const itemsSum = items.reduce((acc, item) => acc + item.sizeBytes, 0);
+  return BASE_ARCHIVE_VIDEO_BYTES + itemsSum;
+}
+
+/**
+ * Placeholder for Spring Boot endpoint: GET /api/media
+ */
+export async function fetchMediaLibrary(options?: {
+  simulateEmpty?: boolean;
+  simulateError?: boolean;
+}): Promise<MediaLibraryResponse> {
+  await delay(450);
+
+  if (options?.simulateError) {
+    throw new ApiError(
+      'Unable to load your media library right now. Check your connection and retry.',
+      500,
+      'MEDIA_LOAD_FAILED'
+    );
+  }
+
+  if (options?.simulateEmpty) {
+    return {
+      items: [],
+      storageUsedBytes: 0,
+      storageQuotaBytes: STORAGE_QUOTA_BYTES,
+    };
+  }
+
+  const sorted = [...mockMediaLibraryStore].sort(
+    (a, b) =>
+      new Date(b.uploadedAt).getTime() - new Date(a.uploadedAt).getTime()
+  );
+
+  return {
+    items: sorted,
+    storageUsedBytes: computeStorageUsedBytes(sorted),
+    storageQuotaBytes: STORAGE_QUOTA_BYTES,
+  };
+}
+
+/**
+ * Placeholder for Spring Boot endpoint: POST /api/media/upload
+ */
+export async function uploadMediaFiles(
+  files: File[]
+): Promise<{ uploaded: MediaLibraryItem[]; storageUsedBytes: number }> {
+  await delay(600);
+
+  const nowIso = new Date().toISOString();
+  const uploaded: MediaLibraryItem[] = files.map((file, index) => {
+    const isVideo = file.type.startsWith('video/');
+    const objectUrl = URL.createObjectURL(file);
+    return {
+      id: `med_up_${Date.now()}_${index}`,
+      filename: file.name,
+      type: isVideo ? 'video' : 'image',
+      sizeBytes: file.size || 1_850_000,
+      sizeLabel: formatBytesCompact(file.size || 1_850_000),
+      uploadedAt: nowIso,
+      uploadedDateKey: '2026-12-06',
+      url: objectUrl,
+      thumbnailUrl: isVideo
+        ? '/src/assets/images/post_roasting_batch_1796541055615.jpg'
+        : objectUrl,
+      alt: file.name.replace(/\.[^/.]+$/, ''),
+      dimensions: isVideo ? '1080 × 1920 px' : '1600 × 1200 px',
+      duration: isVideo ? '0:18' : undefined,
+    };
+  });
+
+  mockMediaLibraryStore = [...uploaded, ...mockMediaLibraryStore];
+
+  return {
+    uploaded,
+    storageUsedBytes: computeStorageUsedBytes(mockMediaLibraryStore),
+  };
+}
+
+/**
+ * Placeholder for Spring Boot endpoint: DELETE /api/media/:id
+ */
+export async function deleteMediaItem(
+  mediaId: string
+): Promise<{ deletedId: string; storageUsedBytes: number }> {
+  await delay(350);
+
+  const exists = mockMediaLibraryStore.some((item) => item.id === mediaId);
+  if (!exists) {
+    throw new ApiError('Media file not found.', 404, 'MEDIA_NOT_FOUND');
+  }
+
+  mockMediaLibraryStore = mockMediaLibraryStore.filter(
+    (item) => item.id !== mediaId
+  );
+
+  return {
+    deletedId: mediaId,
+    storageUsedBytes: computeStorageUsedBytes(mockMediaLibraryStore),
+  };
+}
+
+export type PostHistoryPlatform = 'Facebook' | 'Instagram' | 'WhatsApp';
+export type PostHistoryStatus = 'Published' | 'Failed' | 'Deleted';
+
+export interface PostHistoryItem {
+  id: string;
+  postId?: string;
+  publishedAt: string; // ISO string
+  dateKey: string; // YYYY-MM-DD in Asia/Kolkata
+  platform: PostHistoryPlatform;
+  caption: string;
+  status: PostHistoryStatus;
+  failureReason?: string;
+  reach: number;
+  likes: number;
+  comments: number;
+}
+
+let mockPostHistoryStore: PostHistoryItem[] = [
+  {
+    id: 'hist_01',
+    postId: 'post_101',
+    publishedAt: '2026-12-05T13:00:00.000Z',
+    dateKey: '2026-12-05',
+    platform: 'Instagram',
+    caption:
+      'Meet our Malabar Gold Gift Box — five stone-ground spice blends packed in airtight glass jars for year-end gifting.',
+    status: 'Published',
+    reach: 18420,
+    likes: 942,
+    comments: 68,
+  },
+  {
+    id: 'hist_02',
+    postId: 'post_102',
+    publishedAt: '2026-12-04T09:45:00.000Z',
+    dateKey: '2026-12-04',
+    platform: 'Facebook',
+    caption:
+      'Fresh batch of Guntur chillies and whole cumin slow-roasted at our Kochi mill this morning. Available in 500g and 2kg packs.',
+    status: 'Failed',
+    failureReason:
+      'Meta Graph API error #190: Facebook Page access token expired. Reconnect your account to retry.',
+    reach: 0,
+    likes: 0,
+    comments: 0,
+  },
+  {
+    id: 'hist_03',
+    postId: 'post_103',
+    publishedAt: '2026-12-03T11:30:00.000Z',
+    dateKey: '2026-12-03',
+    platform: 'WhatsApp',
+    caption:
+      'December HoReCa wholesale price list is now open. Reply CATALOG for 5kg, 10kg, and 25kg restaurant supply rates.',
+    status: 'Published',
+    reach: 6240,
+    likes: 318,
+    comments: 44,
+  },
+  {
+    id: 'hist_04',
+    postId: 'post_104',
+    publishedAt: '2026-12-02T07:15:00.000Z',
+    dateKey: '2026-12-02',
+    platform: 'Instagram',
+    caption:
+      'Why whole-spice cold grinding keeps volatile cardamom oils intact twice as long as high-heat commercial mills.',
+    status: 'Published',
+    reach: 24150,
+    likes: 1284,
+    comments: 93,
+  },
+  {
+    id: 'hist_05',
+    publishedAt: '2026-12-01T14:00:00.000Z',
+    dateKey: '2026-12-01',
+    platform: 'Instagram',
+    caption:
+      'Sunday winter recipe: Kashmiri Kahwa spiced with green cardamom pods, cinnamon bark, and Pampore saffron strands.',
+    status: 'Failed',
+    failureReason:
+      'Instagram rejected image aspect ratio (3.1:1). Crop media between 4:5 and 1.91:1 before retrying.',
+    reach: 0,
+    likes: 0,
+    comments: 0,
+  },
+  {
+    id: 'hist_06',
+    publishedAt: '2026-11-30T10:00:00.000Z',
+    dateKey: '2026-11-30',
+    platform: 'Facebook',
+    caption:
+      'Early-bird corporate hamper pricing ends tonight at 11:59 PM IST. Free branding sleeves on orders above 50 boxes.',
+    status: 'Deleted',
+    reach: 3410,
+    likes: 94,
+    comments: 7,
+  },
+  {
+    id: 'hist_07',
+    postId: 'post_105',
+    publishedAt: '2026-11-29T12:30:00.000Z',
+    dateKey: '2026-11-29',
+    platform: 'Instagram',
+    caption:
+      'Behind the roast: inspecting Alleppey turmeric fingers before sun-drying and stone milling in small 40kg batches.',
+    status: 'Published',
+    reach: 15890,
+    likes: 812,
+    comments: 51,
+  },
+  {
+    id: 'hist_08',
+    publishedAt: '2026-11-28T08:00:00.000Z',
+    dateKey: '2026-11-28',
+    platform: 'WhatsApp',
+    caption:
+      'Festive dispatch reminder: place Kerala and Karnataka bulk orders before 4 PM for next-day cold-chain delivery.',
+    status: 'Published',
+    reach: 5120,
+    likes: 204,
+    comments: 29,
+  },
+  {
+    id: 'hist_09',
+    publishedAt: '2026-11-27T13:15:00.000Z',
+    dateKey: '2026-11-27',
+    platform: 'Facebook',
+    caption:
+      'Single-estate Tellicherry black peppercorns — graded bold TGSEB berries harvested in Wayanad.',
+    status: 'Published',
+    reach: 11240,
+    likes: 430,
+    comments: 32,
+  },
+  {
+    id: 'hist_10',
+    publishedAt: '2026-11-26T06:40:00.000Z',
+    dateKey: '2026-11-26',
+    platform: 'WhatsApp',
+    caption:
+      'New stock alert: Organic Idukki green cardamom 8mm bold pods are back in stock for bakery and chai partners.',
+    status: 'Failed',
+    failureReason:
+      'WhatsApp template rate limit reached for this business number. Safe to retry now.',
+    reach: 0,
+    likes: 0,
+    comments: 0,
+  },
+  {
+    id: 'hist_11',
+    publishedAt: '2026-11-25T11:45:00.000Z',
+    dateKey: '2026-11-25',
+    platform: 'Instagram',
+    caption:
+      'Three everyday pantry swaps using freshly cracked Malabar coriander seeds instead of stale pre-ground powder.',
+    status: 'Published',
+    reach: 21340,
+    likes: 1140,
+    comments: 84,
+  },
+  {
+    id: 'hist_12',
+    publishedAt: '2026-11-24T09:15:00.000Z',
+    dateKey: '2026-11-24',
+    platform: 'Facebook',
+    caption:
+      'Thank you Bengaluru! Over 600 chefs and home cooks visited our Indiranagar spice tasting counter this weekend.',
+    status: 'Published',
+    reach: 14670,
+    likes: 615,
+    comments: 47,
+  },
+  {
+    id: 'hist_13',
+    publishedAt: '2026-11-22T12:00:00.000Z',
+    dateKey: '2026-11-22',
+    platform: 'Instagram',
+    caption:
+      'Draft test: Flash Diwali clearance announcement (removed after pricing update).',
+    status: 'Deleted',
+    reach: 1290,
+    likes: 38,
+    comments: 2,
+  },
+  {
+    id: 'hist_14',
+    publishedAt: '2026-11-21T07:30:00.000Z',
+    dateKey: '2026-11-21',
+    platform: 'WhatsApp',
+    caption:
+      'Weekly trade bulletin: Malabar pepper and nutmeg harvest updates from our partner farms in Idukki.',
+    status: 'Published',
+    reach: 4890,
+    likes: 196,
+    comments: 19,
+  },
+  {
+    id: 'hist_15',
+    publishedAt: '2026-11-20T13:45:00.000Z',
+    dateKey: '2026-11-20',
+    platform: 'Instagram',
+    caption:
+      'Watch how we blend 14 whole spices for our signature Kerala Garam Masala — zero fillers, zero artificial colour.',
+    status: 'Published',
+    reach: 29480,
+    likes: 1620,
+    comments: 118,
+  },
+  {
+    id: 'hist_16',
+    publishedAt: '2026-11-18T10:20:00.000Z',
+    dateKey: '2026-11-18',
+    platform: 'Facebook',
+    caption:
+      'Now shipping nationwide in 48 hours via temperature-controlled courier partners across 18,000+ Indian pin codes.',
+    status: 'Published',
+    reach: 9820,
+    likes: 356,
+    comments: 24,
+  },
+  {
+    id: 'hist_17',
+    publishedAt: '2026-11-17T08:10:00.000Z',
+    dateKey: '2026-11-17',
+    platform: 'Instagram',
+    caption:
+      'Unboxing our brass mortar and pestle gift edition crafted by artisans in Moradabad.',
+    status: 'Failed',
+    failureReason:
+      'Temporary media upload timeout from Meta CDN while processing video reel. Click Retry to republish.',
+    reach: 0,
+    likes: 0,
+    comments: 0,
+  },
+  {
+    id: 'hist_18',
+    publishedAt: '2026-11-15T11:00:00.000Z',
+    dateKey: '2026-11-15',
+    platform: 'WhatsApp',
+    caption:
+      'Festive gift hampers: custom ribbon colours and handwritten Hindi or English greeting cards included.',
+    status: 'Published',
+    reach: 5730,
+    likes: 280,
+    comments: 36,
+  },
+  {
+    id: 'hist_19',
+    publishedAt: '2026-11-14T12:40:00.000Z',
+    dateKey: '2026-11-14',
+    platform: 'Facebook',
+    caption:
+      'How to store whole spices through humid coastal monsoons without losing aroma or crunch.',
+    status: 'Published',
+    reach: 12190,
+    likes: 498,
+    comments: 41,
+  },
+  {
+    id: 'hist_20',
+    publishedAt: '2026-11-12T09:00:00.000Z',
+    dateKey: '2026-11-12',
+    platform: 'Instagram',
+    caption:
+      'Morning chai ritual: crushed ginger, green cardamom, Assam CTC, and a pinch of nutmeg.',
+    status: 'Published',
+    reach: 19760,
+    likes: 1095,
+    comments: 72,
+  },
+  {
+    id: 'hist_21',
+    publishedAt: '2026-11-10T13:10:00.000Z',
+    dateKey: '2026-11-10',
+    platform: 'Facebook',
+    caption:
+      'Duplicate seasonal promo post removed by account manager before campaign launch.',
+    status: 'Deleted',
+    reach: 640,
+    likes: 14,
+    comments: 1,
+  },
+  {
+    id: 'hist_22',
+    publishedAt: '2026-11-08T07:50:00.000Z',
+    dateKey: '2026-11-08',
+    platform: 'Instagram',
+    caption:
+      'Sun-dried Byadagi chillies bring deep crimson colour and mild smoky sweetness to everyday dals and curries.',
+    status: 'Published',
+    reach: 16450,
+    likes: 874,
+    comments: 59,
+  },
+  {
+    id: 'hist_23',
+    publishedAt: '2026-11-06T10:30:00.000Z',
+    dateKey: '2026-11-06',
+    platform: 'WhatsApp',
+    caption:
+      'Hotel & catering sample kit: request 6 trial pouches of our signature biryani and tandoori masalas.',
+    status: 'Published',
+    reach: 4320,
+    likes: 175,
+    comments: 28,
+  },
+  {
+    id: 'hist_24',
+    publishedAt: '2026-11-04T12:15:00.000Z',
+    dateKey: '2026-11-04',
+    platform: 'Facebook',
+    caption:
+      'Partner spotlight: Meet the third-generation spice growers in Coorg supplying our wild honey and pepper.',
+    status: 'Published',
+    reach: 10840,
+    likes: 412,
+    comments: 35,
+  },
+  {
+    id: 'hist_25',
+    publishedAt: '2026-11-02T08:45:00.000Z',
+    dateKey: '2026-11-02',
+    platform: 'Instagram',
+    caption:
+      'Limited edition Diwali brass tin bundle — only 80 numbered sets left for Mumbai and Delhi NCR delivery.',
+    status: 'Published',
+    reach: 26810,
+    likes: 1490,
+    comments: 104,
+  },
+  {
+    id: 'hist_26',
+    publishedAt: '2026-11-01T06:30:00.000Z',
+    dateKey: '2026-11-01',
+    platform: 'Facebook',
+    caption:
+      'November harvest calendar: fresh turmeric, clove buds, and star anise arrivals at our Kochi warehouse.',
+    status: 'Failed',
+    failureReason:
+      'Facebook link preview scraper returned 503 for external URL. Retry to publish without link card.',
+    reach: 0,
+    likes: 0,
+    comments: 0,
+  },
+];
+
+/**
+ * Placeholder for Spring Boot endpoint: GET /api/posts/history
+ */
+export async function fetchPostHistory(options?: {
+  simulateEmpty?: boolean;
+  simulateError?: boolean;
+}): Promise<PostHistoryItem[]> {
+  await delay(450);
+
+  if (options?.simulateError) {
+    throw new ApiError(
+      'Unable to load post history from the publishing log. Please try again.',
+      500,
+      'POST_HISTORY_LOAD_FAILED'
+    );
+  }
+
+  if (options?.simulateEmpty) {
+    return [];
+  }
+
+  return [...mockPostHistoryStore];
+}
+
+/**
+ * Placeholder for Spring Boot endpoint: POST /api/posts/history/:id/retry
+ */
+export async function retryFailedHistoryPost(
+  historyId: string
+): Promise<PostHistoryItem> {
+  await delay(650);
+
+  const index = mockPostHistoryStore.findIndex((item) => item.id === historyId);
+  if (index === -1) {
+    throw new ApiError('Post history entry not found.', 404, 'HISTORY_NOT_FOUND');
+  }
+
+  const target = mockPostHistoryStore[index];
+  if (target.status !== 'Failed') {
+    throw new ApiError(
+      'Only failed posts can be retried.',
+      400,
+      'INVALID_RETRY_STATE'
+    );
+  }
+
+  const updated: PostHistoryItem = {
+    ...target,
+    status: 'Published',
+    failureReason: undefined,
+    publishedAt: new Date().toISOString(),
+    dateKey: '2026-12-06',
+    reach: target.platform === 'Instagram' ? 1420 : target.platform === 'Facebook' ? 980 : 640,
+    likes: target.platform === 'Instagram' ? 68 : target.platform === 'Facebook' ? 42 : 27,
+    comments: target.platform === 'Instagram' ? 7 : 4,
+  };
+
+  mockPostHistoryStore = [
+    ...mockPostHistoryStore.slice(0, index),
+    updated,
+    ...mockPostHistoryStore.slice(index + 1),
+  ];
+
+  return updated;
+}
+
+
+
+
