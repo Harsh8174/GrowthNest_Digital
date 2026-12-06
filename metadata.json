@@ -1,0 +1,6 @@
+{
+  "name": "GrowthNest Digital Portal",
+  "description": "Client portal for Indian businesses to manage social media posts, approve content, connect accounts, and view monthly results.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
