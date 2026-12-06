@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import {
   AlertCircle,
   Check,
@@ -117,12 +117,12 @@ export function DashboardPage() {
             >
               Accounts
             </a>
-            <a
-              href="#subscription"
+            <Link
+              to="/settings/business-profile"
               className="hover:text-[#0F766E] whitespace-nowrap shrink-0"
             >
-              Billing
-            </a>
+              Settings
+            </Link>
           </nav>
 
           <div className="flex items-center gap-3 shrink-0">
@@ -405,10 +405,16 @@ export function DashboardPage() {
                 id="connected-accounts"
                 className="rounded-lg border border-slate-200 bg-white"
               >
-                <div className="border-b border-slate-200 px-6 py-4">
+                <div className="border-b border-slate-200 px-6 py-4 flex items-center justify-between gap-4">
                   <h2 className="text-base font-semibold text-slate-900">
                     Connected accounts
                   </h2>
+                  <Link
+                    to="/onboarding/social-accounts"
+                    className="text-xs font-medium text-[#0F766E] hover:underline whitespace-nowrap shrink-0"
+                  >
+                    Manage accounts
+                  </Link>
                 </div>
                 <div className="divide-y divide-slate-200">
                   {data.connectedAccounts.map((acc) => (

@@ -34,3 +34,18 @@ export function formatDateIST(input: string | Date): string {
 
   return `${day} ${month} ${year}`;
 }
+
+/**
+ * Formats a Date into "hh:mm AM/PM IST" in Asia/Kolkata timezone.
+ */
+export function formatTimeIST(input: string | Date): string {
+  const date = typeof input === 'string' ? new Date(input) : input;
+  const formatted = new Intl.DateTimeFormat('en-IN', {
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: true,
+    timeZone: 'Asia/Kolkata',
+  }).format(date);
+
+  return `${formatted.toUpperCase()} IST`;
+}
