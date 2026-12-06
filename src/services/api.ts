@@ -5354,6 +5354,277 @@ export async function updateAdminTicketStatus(
   return [...mockClientTicketsStore[clientId]];
 }
 
+export type AutomationRunStatus = 'Success' | 'Failed' | 'Running';
+
+export interface AutomationWorkflowRun {
+  id: string;
+  executionId: string;
+  clientId: string;
+  clientName: string;
+  workflowName: string;
+  status: AutomationRunStatus;
+  durationMs: number | null;
+  startedAt: string;
+  errorCode: string | null;
+  nodeName: string | null;
+  errorMessage: string | null;
+  retryCount: number;
+}
+
+export interface AutomationHealthSummary {
+  workflowsRunning: number;
+  failedLast24h: number;
+  tokensExpiringWithin7Days: number;
+  postsWaitingToPublish: number;
+  lastUpdatedAt: string;
+}
+
+export interface AutomationHealthResponse {
+  summary: AutomationHealthSummary;
+  runs: AutomationWorkflowRun[];
+}
+
+let mockAutomationRunsStore: AutomationWorkflowRun[] = [
+  {
+    id: 'run_01',
+    executionId: 'n8n-exec-9184',
+    clientId: 'cli_01',
+    clientName: 'Kaveri Silk Emporium',
+    workflowName: 'Instagram Carousel Auto-Publisher',
+    status: 'Running',
+    durationMs: null,
+    startedAt: '2026-12-06T09:39:42.000Z',
+    errorCode: null,
+    nodeName: null,
+    errorMessage: null,
+    retryCount: 0,
+  },
+  {
+    id: 'run_02',
+    executionId: 'n8n-exec-9183',
+    clientId: 'cli_04',
+    clientName: 'Deccan Roastery Co.',
+    workflowName: 'WhatsApp Broadcast Digest',
+    status: 'Running',
+    durationMs: null,
+    startedAt: '2026-12-06T09:38:15.000Z',
+    errorCode: null,
+    nodeName: null,
+    errorMessage: null,
+    retryCount: 0,
+  },
+  {
+    id: 'run_03',
+    executionId: 'n8n-exec-9180',
+    clientId: 'cli_01',
+    clientName: 'Kaveri Silk Emporium',
+    workflowName: 'Meta Page Token Auto-Refresh',
+    status: 'Failed',
+    durationMs: 3420,
+    startedAt: '2026-12-06T09:14:08.000Z',
+    errorCode: 'META_OAUTH_190',
+    nodeName: 'HTTP Request · Exchange Long-Lived Token',
+    errorMessage:
+      'Meta Graph API error (#190): Error validating access token — User session has expired or permissions were revoked by Page admin. Re-authentication required before scheduled post #409.',
+    retryCount: 0,
+  },
+  {
+    id: 'run_04',
+    executionId: 'n8n-exec-9176',
+    clientId: 'cli_03',
+    clientName: 'Banjara Spice Kitchen',
+    workflowName: 'Instagram Reel Auto-Publisher',
+    status: 'Failed',
+    durationMs: 14850,
+    startedAt: '2026-12-06T08:05:22.000Z',
+    errorCode: 'IG_MEDIA_TIMEOUT',
+    nodeName: 'Meta Graph · Poll Container Status',
+    errorMessage:
+      'Video container processing exceeded 12s polling budget (status: IN_PROGRESS) for 1080p MP4 reel (42.6 MB). Media upload URL remains cached and can be safely retried.',
+    retryCount: 0,
+  },
+  {
+    id: 'run_05',
+    executionId: 'n8n-exec-9172',
+    clientId: 'cli_02',
+    clientName: 'Aarav Dental Studio',
+    workflowName: 'Facebook Page Post Scheduler',
+    status: 'Success',
+    durationMs: 1840,
+    startedAt: '2026-12-06T07:30:04.000Z',
+    errorCode: null,
+    nodeName: null,
+    errorMessage: null,
+    retryCount: 0,
+  },
+  {
+    id: 'run_06',
+    executionId: 'n8n-exec-9168',
+    clientId: 'cli_05',
+    clientName: 'Veda Ayurveda Clinic',
+    workflowName: 'Facebook Carousel Auto-Publisher',
+    status: 'Failed',
+    durationMs: 4190,
+    startedAt: '2026-12-06T05:45:11.000Z',
+    errorCode: 'HTTP_429_RATE_LIMIT',
+    nodeName: 'Facebook Graph · Publish Carousel Batch',
+    errorMessage:
+      'HTTP 429 Too Many Requests from graph.facebook.com/v21.0: Application request limit reached while attaching media item 3 of 4. Exponential backoff window cleared.',
+    retryCount: 1,
+  },
+  {
+    id: 'run_07',
+    executionId: 'n8n-exec-9163',
+    clientId: 'cli_06',
+    clientName: 'Narmada Textiles',
+    workflowName: 'Monthly Analytics Snapshot',
+    status: 'Success',
+    durationMs: 6210,
+    startedAt: '2026-12-06T04:00:02.000Z',
+    errorCode: null,
+    nodeName: null,
+    errorMessage: null,
+    retryCount: 0,
+  },
+  {
+    id: 'run_08',
+    executionId: 'n8n-exec-9157',
+    clientId: 'cli_04',
+    clientName: 'Deccan Roastery Co.',
+    workflowName: 'Instagram Story & Caption Sync',
+    status: 'Success',
+    durationMs: 2150,
+    startedAt: '2026-12-06T01:15:39.000Z',
+    errorCode: null,
+    nodeName: null,
+    errorMessage: null,
+    retryCount: 0,
+  },
+  {
+    id: 'run_09',
+    executionId: 'n8n-exec-9149',
+    clientId: 'cli_02',
+    clientName: 'Aarav Dental Studio',
+    workflowName: 'Client Approval Reminder (WhatsApp)',
+    status: 'Success',
+    durationMs: 980,
+    startedAt: '2026-12-05T15:40:18.000Z',
+    errorCode: null,
+    nodeName: null,
+    errorMessage: null,
+    retryCount: 0,
+  },
+  {
+    id: 'run_10',
+    executionId: 'n8n-exec-9141',
+    clientId: 'cli_03',
+    clientName: 'Banjara Spice Kitchen',
+    workflowName: 'Facebook Page Insights Collector',
+    status: 'Success',
+    durationMs: 3110,
+    startedAt: '2026-12-05T11:20:00.000Z',
+    errorCode: null,
+    nodeName: null,
+    errorMessage: null,
+    retryCount: 0,
+  },
+];
+
+function buildAutomationSummary(
+  runs: AutomationWorkflowRun[]
+): AutomationHealthSummary {
+  const workflowsRunning = runs.filter((r) => r.status === 'Running').length;
+  const failedLast24h = runs.filter((r) => r.status === 'Failed').length;
+
+  // Matches Meta tokens expiring within 7 days (cli_01 FB, cli_03 IG, cli_05 FB)
+  const tokensExpiringWithin7Days = mockAdminClientsStore.filter(
+    (c) =>
+      c.status !== 'Churned' &&
+      (c.id === 'cli_01' || c.id === 'cli_03' || c.id === 'cli_05')
+  ).length;
+
+  const postsWaitingToPublish = 14;
+
+  return {
+    workflowsRunning,
+    failedLast24h,
+    tokensExpiringWithin7Days,
+    postsWaitingToPublish,
+    lastUpdatedAt: new Date().toISOString(),
+  };
+}
+
+/**
+ * Placeholder for Spring Boot endpoint: GET /api/admin/automation/health
+ */
+export async function fetchAutomationHealth(options?: {
+  simulateEmpty?: boolean;
+  simulateError?: boolean;
+}): Promise<AutomationHealthResponse> {
+  await delay(350);
+
+  if (options?.simulateError) {
+    throw new ApiError(
+      'Unable to reach the n8n execution worker service. Please retry in a moment.',
+      503,
+      'N8N_HEALTH_UNAVAILABLE'
+    );
+  }
+
+  if (options?.simulateEmpty) {
+    return {
+      summary: {
+        workflowsRunning: 0,
+        failedLast24h: 0,
+        tokensExpiringWithin7Days: 0,
+        postsWaitingToPublish: 0,
+        lastUpdatedAt: new Date().toISOString(),
+      },
+      runs: [],
+    };
+  }
+
+  return {
+    summary: buildAutomationSummary(mockAutomationRunsStore),
+    runs: mockAutomationRunsStore.map((r) => ({ ...r })),
+  };
+}
+
+/**
+ * Placeholder for Spring Boot endpoint: POST /api/admin/automation/runs/:runId/retry
+ */
+export async function retryAutomationRun(
+  runId: string
+): Promise<AutomationWorkflowRun> {
+  await delay(550);
+
+  const index = mockAutomationRunsStore.findIndex((r) => r.id === runId);
+  if (index === -1) {
+    throw new ApiError('Workflow run not found.', 404, 'RUN_NOT_FOUND');
+  }
+
+  const existing = mockAutomationRunsStore[index];
+  const retried: AutomationWorkflowRun = {
+    ...existing,
+    status: 'Success',
+    durationMs: 2140,
+    startedAt: new Date().toISOString(),
+    errorCode: null,
+    nodeName: null,
+    errorMessage: null,
+    retryCount: existing.retryCount + 1,
+  };
+
+  mockAutomationRunsStore = [
+    retried,
+    ...mockAutomationRunsStore.slice(0, index),
+    ...mockAutomationRunsStore.slice(index + 1),
+  ];
+
+  return { ...retried };
+}
+
+
 
 
 

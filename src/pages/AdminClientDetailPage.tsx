@@ -333,16 +333,16 @@ export function AdminClientDetailPage() {
               Clients
             </Link>
             <Link
+              to="/admin/automation"
+              className="hover:text-[#0F766E] whitespace-nowrap shrink-0"
+            >
+              Automation
+            </Link>
+            <Link
               to="/dashboard"
               className="hover:text-[#0F766E] whitespace-nowrap shrink-0"
             >
               Client portal
-            </Link>
-            <Link
-              to="/calendar"
-              className="hover:text-[#0F766E] whitespace-nowrap shrink-0"
-            >
-              Calendar
             </Link>
             <Link
               to="/reports/monthly"

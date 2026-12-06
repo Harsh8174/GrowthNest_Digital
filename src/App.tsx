@@ -1,5 +1,6 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { AcceptInvitationPage } from '@/src/pages/AcceptInvitationPage';
+import { AdminAutomationHealthPage } from '@/src/pages/AdminAutomationHealthPage';
 import { AdminClientDetailPage } from '@/src/pages/AdminClientDetailPage';
 import { AdminClientsPage } from '@/src/pages/AdminClientsPage';
 import { BusinessProfileOnboardingPage } from '@/src/pages/BusinessProfileOnboardingPage';
@@ -11,6 +12,7 @@ import { CreatePostPage } from '@/src/pages/CreatePostPage';
 import { DashboardPage } from '@/src/pages/DashboardPage';
 import { ForgotPasswordPage } from '@/src/pages/ForgotPasswordPage';
 import { InvoicesPage } from '@/src/pages/InvoicesPage';
+import { LandingPage } from '@/src/pages/LandingPage';
 import { LoginPage } from '@/src/pages/LoginPage';
 import { MediaLibraryPage } from '@/src/pages/MediaLibraryPage';
 import { MonthlyReportPage } from '@/src/pages/MonthlyReportPage';
@@ -27,7 +29,9 @@ export default function App() {
   return (
     <BrowserRouter>
       <Routes>
-        <Route path="/" element={<LoginPage />} />
+        <Route path="/" element={<LandingPage />} />
+        <Route path="/home" element={<LandingPage />} />
+        <Route path="/landing" element={<LandingPage />} />
         <Route path="/login" element={<LoginPage />} />
         <Route path="/signup" element={<SignUpPage />} />
         <Route path="/register" element={<SignUpPage />} />
@@ -105,6 +109,12 @@ export default function App() {
         <Route path="/admin" element={<AdminClientsPage />} />
         <Route path="/admin/clients" element={<AdminClientsPage />} />
         <Route path="/admin/clients/:id" element={<AdminClientDetailPage />} />
+        <Route path="/admin/automation" element={<AdminAutomationHealthPage />} />
+        <Route
+          path="/admin/automation-health"
+          element={<AdminAutomationHealthPage />}
+        />
+        <Route path="/admin/health" element={<AdminAutomationHealthPage />} />
         <Route path="*" element={<Navigate to="/login" replace />} />
       </Routes>
     </BrowserRouter>
