@@ -421,10 +421,10 @@ export function PostHistoryPage() {
               Media library
             </Link>
             <Link
-              to="/settings/business-profile"
+              to="/reports/monthly"
               className="hover:text-[#0F766E] whitespace-nowrap shrink-0"
             >
-              Settings
+              Reports
             </Link>
           </nav>
 

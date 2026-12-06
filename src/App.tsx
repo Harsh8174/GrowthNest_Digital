@@ -10,6 +10,7 @@ import { DashboardPage } from '@/src/pages/DashboardPage';
 import { ForgotPasswordPage } from '@/src/pages/ForgotPasswordPage';
 import { LoginPage } from '@/src/pages/LoginPage';
 import { MediaLibraryPage } from '@/src/pages/MediaLibraryPage';
+import { MonthlyReportPage } from '@/src/pages/MonthlyReportPage';
 import { OnboardingChecklistPage } from '@/src/pages/OnboardingChecklistPage';
 import { PostDetailPage } from '@/src/pages/PostDetailPage';
 import { PostHistoryPage } from '@/src/pages/PostHistoryPage';
@@ -82,6 +83,9 @@ export default function App() {
         <Route path="/post-history" element={<PostHistoryPage />} />
         <Route path="/media" element={<MediaLibraryPage />} />
         <Route path="/media-library" element={<MediaLibraryPage />} />
+        <Route path="/reports/monthly" element={<MonthlyReportPage />} />
+        <Route path="/reports" element={<MonthlyReportPage />} />
+        <Route path="/monthly-report" element={<MonthlyReportPage />} />
         <Route path="/posts/new" element={<CreatePostPage />} />
         <Route path="/create-post" element={<CreatePostPage />} />
         <Route path="/posts/:id" element={<PostDetailPage />} />

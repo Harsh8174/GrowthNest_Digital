@@ -3513,6 +3513,366 @@ export async function retryFailedHistoryPost(
   return updated;
 }
 
+export interface MonthlyReachPoint {
+  dateLabel: string;
+  fullDate: string;
+  reach: number;
+}
+
+export interface PlatformPostBreakdown {
+  platform: PostHistoryPlatform;
+  posts: number;
+  sharePercent: number;
+  color: string;
+}
+
+export interface BestPerformingPost {
+  id: string;
+  postId?: string;
+  platform: PostHistoryPlatform;
+  publishedAt: string;
+  caption: string;
+  imageUrl: string;
+  imageAlt: string;
+  reach: number;
+  likes: number;
+  comments: number;
+  engagementRate: number;
+}
+
+export interface MonthlyReportSummaryMetric {
+  value: string;
+  trendLabel: string;
+  trendDirection: 'up' | 'down' | 'neutral';
+}
+
+export interface MonthlyReportData {
+  monthKey: string; // YYYY-MM
+  monthLabel: string; // e.g. "November 2026"
+  periodNote: string; // e.g. "01 Nov 2026 – 30 Nov 2026"
+  autoSummary: string;
+  postsPublished: number;
+  totalReach: number;
+  engagementRate: number;
+  followerGrowth: number;
+  metrics: {
+    postsPublished: MonthlyReportSummaryMetric;
+    totalReach: MonthlyReportSummaryMetric;
+    engagementRate: MonthlyReportSummaryMetric;
+    followerGrowth: MonthlyReportSummaryMetric;
+  };
+  reachOverTime: MonthlyReachPoint[];
+  postsByPlatform: PlatformPostBreakdown[];
+  bestPerformingPost: BestPerformingPost;
+}
+
+export const AVAILABLE_REPORT_MONTHS: { key: string; label: string }[] = [
+  { key: '2026-12', label: 'December 2026 (to date)' },
+  { key: '2026-11', label: 'November 2026' },
+  { key: '2026-10', label: 'October 2026' },
+  { key: '2026-09', label: 'September 2026' },
+];
+
+const MOCK_MONTHLY_REPORTS: Record<string, MonthlyReportData> = {
+  '2026-12': {
+    monthKey: '2026-12',
+    monthLabel: 'December 2026',
+    periodNote: '01 Dec 2026 – 06 Dec 2026 (month to date)',
+    autoSummary:
+      'So far in December 2026, you published 4 posts and reached 48,810 people across Instagram and WhatsApp. Your engagement rate is pacing at 5.8% (+0.4 pts above November), driven by strong interest in your cold-ground cardamom story.',
+    postsPublished: 4,
+    totalReach: 48810,
+    engagementRate: 5.8,
+    followerGrowth: 118,
+    metrics: {
+      postsPublished: {
+        value: '4',
+        trendLabel: '14 more scheduled this month',
+        trendDirection: 'neutral',
+      },
+      totalReach: {
+        value: '48,810',
+        trendLabel: '+14.2% vs first 6 days of Nov',
+        trendDirection: 'up',
+      },
+      engagementRate: {
+        value: '5.8%',
+        trendLabel: '+0.4 pts vs Nov 2026',
+        trendDirection: 'up',
+      },
+      followerGrowth: {
+        value: '+118',
+        trendLabel: '+19% faster pace than Nov',
+        trendDirection: 'up',
+      },
+    },
+    reachOverTime: [
+      { dateLabel: '01 Dec', fullDate: '01 Dec 2026', reach: 4200 },
+      { dateLabel: '02 Dec', fullDate: '02 Dec 2026', reach: 16400 },
+      { dateLabel: '03 Dec', fullDate: '03 Dec 2026', reach: 9120 },
+      { dateLabel: '04 Dec', fullDate: '04 Dec 2026', reach: 5490 },
+      { dateLabel: '05 Dec', fullDate: '05 Dec 2026', reach: 13600 },
+      { dateLabel: '06 Dec', fullDate: '06 Dec 2026', reach: 8240 },
+    ],
+    postsByPlatform: [
+      { platform: 'Instagram', posts: 2, sharePercent: 50, color: '#0F766E' },
+      { platform: 'Facebook', posts: 1, sharePercent: 25, color: '#1D4ED8' },
+      { platform: 'WhatsApp', posts: 1, sharePercent: 25, color: '#F59E0B' },
+    ],
+    bestPerformingPost: {
+      id: 'hist_04',
+      postId: 'post_104',
+      platform: 'Instagram',
+      publishedAt: '2026-12-02T07:15:00.000Z',
+      caption:
+        'Why whole-spice cold grinding keeps volatile cardamom oils intact twice as long as high-heat commercial mills.',
+      imageUrl: '/src/assets/images/post_spice_sampler_1796541055400.jpg',
+      imageAlt: 'Five glass spice jars arranged on dark stone surface',
+      reach: 24150,
+      likes: 1284,
+      comments: 93,
+      engagementRate: 5.7,
+    },
+  },
+  '2026-11': {
+    monthKey: '2026-11',
+    monthLabel: 'November 2026',
+    periodNote: '01 Nov 2026 – 30 Nov 2026',
+    autoSummary:
+      'In November 2026, you published 18 posts and reached 1,92,450 people across Instagram, Facebook, and WhatsApp. Your engagement rate rose to 5.4% (+0.6 pts vs October) and you added 412 net new followers, led by your Kerala Garam Masala blending reel.',
+    postsPublished: 18,
+    totalReach: 192450,
+    engagementRate: 5.4,
+    followerGrowth: 412,
+    metrics: {
+      postsPublished: {
+        value: '18',
+        trendLabel: '+3 posts vs Oct 2026',
+        trendDirection: 'up',
+      },
+      totalReach: {
+        value: '1,92,450',
+        trendLabel: '+18.4% vs Oct 2026',
+        trendDirection: 'up',
+      },
+      engagementRate: {
+        value: '5.4%',
+        trendLabel: '+0.6 pts vs Oct 2026',
+        trendDirection: 'up',
+      },
+      followerGrowth: {
+        value: '+412',
+        trendLabel: '+24.1% net new followers',
+        trendDirection: 'up',
+      },
+    },
+    reachOverTime: [
+      { dateLabel: '02 Nov', fullDate: '02 Nov 2026', reach: 14200 },
+      { dateLabel: '05 Nov', fullDate: '05 Nov 2026', reach: 11800 },
+      { dateLabel: '08 Nov', fullDate: '08 Nov 2026', reach: 17450 },
+      { dateLabel: '11 Nov', fullDate: '11 Nov 2026', reach: 15900 },
+      { dateLabel: '14 Nov', fullDate: '14 Nov 2026', reach: 19200 },
+      { dateLabel: '17 Nov', fullDate: '17 Nov 2026', reach: 16300 },
+      { dateLabel: '20 Nov', fullDate: '20 Nov 2026', reach: 29480 },
+      { dateLabel: '23 Nov', fullDate: '23 Nov 2026', reach: 21100 },
+      { dateLabel: '26 Nov', fullDate: '26 Nov 2026', reach: 22920 },
+      { dateLabel: '29 Nov', fullDate: '29 Nov 2026', reach: 24100 },
+    ],
+    postsByPlatform: [
+      { platform: 'Instagram', posts: 9, sharePercent: 50, color: '#0F766E' },
+      { platform: 'Facebook', posts: 5, sharePercent: 28, color: '#1D4ED8' },
+      { platform: 'WhatsApp', posts: 4, sharePercent: 22, color: '#F59E0B' },
+    ],
+    bestPerformingPost: {
+      id: 'hist_15',
+      postId: 'post_105',
+      platform: 'Instagram',
+      publishedAt: '2026-11-20T13:45:00.000Z',
+      caption:
+        'Watch how we blend 14 whole spices for our signature Kerala Garam Masala — zero fillers, zero artificial colour.',
+      imageUrl: '/src/assets/images/post_roasting_batch_1796541055615.jpg',
+      imageAlt: 'Freshly roasted whole spices cooling in a hammered brass tray',
+      reach: 29480,
+      likes: 1620,
+      comments: 118,
+      engagementRate: 5.9,
+    },
+  },
+  '2026-10': {
+    monthKey: '2026-10',
+    monthLabel: 'October 2026',
+    periodNote: '01 Oct 2026 – 31 Oct 2026',
+    autoSummary:
+      'In October 2026, you published 15 posts and reached 1,62,540 people during your pre-Diwali gifting campaign. Engagement held steady at 4.8% with 332 new followers, with your festive wooden hamper showcase generating the highest saves and shares.',
+    postsPublished: 15,
+    totalReach: 162540,
+    engagementRate: 4.8,
+    followerGrowth: 332,
+    metrics: {
+      postsPublished: {
+        value: '15',
+        trendLabel: '+2 posts vs Sep 2026',
+        trendDirection: 'up',
+      },
+      totalReach: {
+        value: '1,62,540',
+        trendLabel: '+12.8% vs Sep 2026',
+        trendDirection: 'up',
+      },
+      engagementRate: {
+        value: '4.8%',
+        trendLabel: '+0.3 pts vs Sep 2026',
+        trendDirection: 'up',
+      },
+      followerGrowth: {
+        value: '+332',
+        trendLabel: '+15.7% net new followers',
+        trendDirection: 'up',
+      },
+    },
+    reachOverTime: [
+      { dateLabel: '03 Oct', fullDate: '03 Oct 2026', reach: 10400 },
+      { dateLabel: '06 Oct', fullDate: '06 Oct 2026', reach: 12100 },
+      { dateLabel: '09 Oct', fullDate: '09 Oct 2026', reach: 13800 },
+      { dateLabel: '12 Oct', fullDate: '12 Oct 2026', reach: 15600 },
+      { dateLabel: '15 Oct', fullDate: '15 Oct 2026', reach: 18400 },
+      { dateLabel: '18 Oct', fullDate: '18 Oct 2026', reach: 16900 },
+      { dateLabel: '21 Oct', fullDate: '21 Oct 2026', reach: 21500 },
+      { dateLabel: '24 Oct', fullDate: '24 Oct 2026', reach: 23240 },
+      { dateLabel: '27 Oct', fullDate: '27 Oct 2026', reach: 16100 },
+      { dateLabel: '30 Oct', fullDate: '30 Oct 2026', reach: 14500 },
+    ],
+    postsByPlatform: [
+      { platform: 'Instagram', posts: 7, sharePercent: 47, color: '#0F766E' },
+      { platform: 'Facebook', posts: 5, sharePercent: 33, color: '#1D4ED8' },
+      { platform: 'WhatsApp', posts: 3, sharePercent: 20, color: '#F59E0B' },
+    ],
+    bestPerformingPost: {
+      id: 'hist_oct_top',
+      postId: 'post_101',
+      platform: 'Instagram',
+      publishedAt: '2026-10-24T12:00:00.000Z',
+      caption:
+        'Early corporate Diwali hampers are packing fast — handcrafted teak boxes with Kashmiri saffron and Malabar cardamom.',
+      imageUrl: '/src/assets/images/post_festive_hampers_1796541660814.jpg',
+      imageAlt: 'Wooden festive spice gift hamper tied with brass ribbon',
+      reach: 25120,
+      likes: 1340,
+      comments: 98,
+      engagementRate: 5.7,
+    },
+  },
+  '2026-09': {
+    monthKey: '2026-09',
+    monthLabel: 'September 2026',
+    periodNote: '01 Sep 2026 – 30 Sep 2026',
+    autoSummary:
+      'In September 2026, you published 13 posts and reached 1,44,100 people across your connected accounts. Your engagement rate averaged 4.5% with 287 new followers, anchored by your autumn HoReCa wholesale catalogue launch.',
+    postsPublished: 13,
+    totalReach: 144100,
+    engagementRate: 4.5,
+    followerGrowth: 287,
+    metrics: {
+      postsPublished: {
+        value: '13',
+        trendLabel: 'Steady vs Aug 2026',
+        trendDirection: 'neutral',
+      },
+      totalReach: {
+        value: '1,44,100',
+        trendLabel: '+6.4% vs Aug 2026',
+        trendDirection: 'up',
+      },
+      engagementRate: {
+        value: '4.5%',
+        trendLabel: '-0.1 pts vs Aug 2026',
+        trendDirection: 'down',
+      },
+      followerGrowth: {
+        value: '+287',
+        trendLabel: '+9.2% net new followers',
+        trendDirection: 'up',
+      },
+    },
+    reachOverTime: [
+      { dateLabel: '02 Sep', fullDate: '02 Sep 2026', reach: 9600 },
+      { dateLabel: '05 Sep', fullDate: '05 Sep 2026', reach: 11200 },
+      { dateLabel: '09 Sep', fullDate: '09 Sep 2026', reach: 12900 },
+      { dateLabel: '12 Sep', fullDate: '12 Sep 2026', reach: 15800 },
+      { dateLabel: '16 Sep', fullDate: '16 Sep 2026', reach: 14400 },
+      { dateLabel: '19 Sep', fullDate: '19 Sep 2026', reach: 16900 },
+      { dateLabel: '23 Sep', fullDate: '23 Sep 2026', reach: 18600 },
+      { dateLabel: '26 Sep', fullDate: '26 Sep 2026', reach: 15100 },
+      { dateLabel: '29 Sep', fullDate: '29 Sep 2026', reach: 14800 },
+      { dateLabel: '30 Sep', fullDate: '30 Sep 2026', reach: 14800 },
+    ],
+    postsByPlatform: [
+      { platform: 'Instagram', posts: 6, sharePercent: 46, color: '#0F766E' },
+      { platform: 'Facebook', posts: 4, sharePercent: 31, color: '#1D4ED8' },
+      { platform: 'WhatsApp', posts: 3, sharePercent: 23, color: '#F59E0B' },
+    ],
+    bestPerformingPost: {
+      id: 'hist_sep_top',
+      postId: 'post_103',
+      platform: 'Facebook',
+      publishedAt: '2026-09-23T10:30:00.000Z',
+      caption:
+        'Autumn HoReCa wholesale catalogue is live — direct mill pricing on 5kg and 25kg restaurant pouches across India.',
+      imageUrl: '/src/assets/images/post_wholesale_catalog_1796541661668.jpg',
+      imageAlt: 'Overhead flat-lay of wholesale spice brochure and kraft pouches',
+      reach: 19840,
+      likes: 742,
+      comments: 61,
+      engagementRate: 4.1,
+    },
+  },
+};
+
+/**
+ * Placeholder for Spring Boot endpoint: GET /api/reports/monthly?month=YYYY-MM
+ */
+export async function fetchMonthlyReport(
+  monthKey: string,
+  options?: { simulateEmpty?: boolean; simulateError?: boolean }
+): Promise<MonthlyReportData | null> {
+  await delay(450);
+
+  if (options?.simulateError) {
+    throw new ApiError(
+      'Unable to generate the monthly performance report right now. Please try again.',
+      500,
+      'REPORT_LOAD_FAILED'
+    );
+  }
+
+  if (options?.simulateEmpty) {
+    return null;
+  }
+
+  return MOCK_MONTHLY_REPORTS[monthKey] ?? MOCK_MONTHLY_REPORTS['2026-11'];
+}
+
+/**
+ * Placeholder for Spring Boot endpoint: POST /api/reports/monthly/share
+ */
+export async function createMonthlyReportShareLink(
+  monthKey: string
+): Promise<{ shareUrl: string; expiresAtLabel: string }> {
+  await delay(300);
+
+  const origin =
+    typeof window !== 'undefined'
+      ? window.location.origin
+      : 'https://portal.growthnest.in';
+  const token = `gn_${monthKey.replace('-', '')}_8f4a2c`;
+
+  return {
+    shareUrl: `${origin}/reports/monthly?month=${encodeURIComponent(monthKey)}&share=${token}`,
+    expiresAtLabel: 'Valid for 30 days',
+  };
+}
+
+
 
 
 
