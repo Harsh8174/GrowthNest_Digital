@@ -2,6 +2,7 @@ export interface AuthUser {
   id: string;
   name: string;
   email: string;
+  mobileNumber?: string;
   businessName: string;
   role: 'CLIENT' | 'AGENCY_ADMIN';
 }
@@ -23,7 +24,18 @@ export interface RegisterPayload {
   name: string;
   businessName: string;
   email: string;
+  mobileNumber: string;
   password: string;
+  acceptedTerms: boolean;
+}
+
+export interface BusinessProfilePayload {
+  businessName: string;
+  industry: string;
+  city: string;
+  gstin?: string;
+  monthlyBudgetINR: number;
+  websiteOrHandle?: string;
 }
 
 export interface ConnectedAccount {
@@ -248,11 +260,34 @@ export async function requestPasswordReset(email: string): Promise<{ message: st
  * Placeholder for Spring Boot endpoint: POST /api/auth/register
  */
 export async function registerAccount(payload: RegisterPayload): Promise<AuthSession> {
-  await delay(700);
+  await delay(750);
+
+  const normalizedEmail = payload.email.trim().toLowerCase();
+
+  if (normalizedEmail === 'servererror@growthnest.in') {
+    throw new ApiError(
+      'Unable to reach the sign up service right now. Please try again in a moment.',
+      503,
+      'SERVICE_UNAVAILABLE'
+    );
+  }
+
+  if (
+    normalizedEmail === DEMO_CLIENT_USER.email ||
+    normalizedEmail === DEMO_ADMIN_USER.email
+  ) {
+    throw new ApiError(
+      'An account with this work email already exists. Try logging in instead.',
+      409,
+      'EMAIL_ALREADY_EXISTS'
+    );
+  }
+
   const user: AuthUser = {
     id: `usr_${Date.now()}`,
     name: payload.name.trim(),
-    email: payload.email.trim().toLowerCase(),
+    email: normalizedEmail,
+    mobileNumber: `+91 ${payload.mobileNumber.trim()}`,
     businessName: payload.businessName.trim(),
     role: 'CLIENT',
   };
@@ -266,6 +301,26 @@ export async function registerAccount(payload: RegisterPayload): Promise<AuthSes
 
   saveAuthSession(session, true);
   return session;
+}
+
+/**
+ * Placeholder for Spring Boot endpoint: PUT /api/onboarding/business-profile
+ */
+export async function saveBusinessProfile(
+  payload: BusinessProfilePayload
+): Promise<{ saved: true; profile: BusinessProfilePayload }> {
+  await delay(600);
+  if (payload.businessName.trim().toLowerCase() === 'error test') {
+    throw new ApiError(
+      'Could not save your business profile. Please try again.',
+      500,
+      'PROFILE_SAVE_FAILED'
+    );
+  }
+  return {
+    saved: true,
+    profile: payload,
+  };
 }
 
 /**

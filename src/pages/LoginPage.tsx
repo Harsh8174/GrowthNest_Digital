@@ -314,7 +314,7 @@ export function LoginPage() {
         <p className="mt-6 text-center text-sm text-slate-600">
           New to GrowthNest?{' '}
           <Link
-            to="/register"
+            to="/signup"
             className="font-medium text-[#0F766E] hover:text-[#0D655E] hover:underline whitespace-nowrap"
           >
             Create an account
